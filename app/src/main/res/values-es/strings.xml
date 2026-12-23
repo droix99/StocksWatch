@@ -38,7 +38,7 @@
     <string name="rises_to">Cuando suba a %1$s</string>
     <string name="falls_to">Cuando baje a %1$s</string>
     <string name="reached">Alcanzado</string>
-    <string name="alert_info">Los precios se comprueban en segundo plano cada 15 minutos aproximadamente, así que una alerta puede llegar tarde. Cada alerta salta una vez.</string>
+    <string name="alert_info">Los precios se comprueban en segundo plano cada %1$s aproximadamente, así que una alerta puede llegar tarde. Cada alerta salta una vez.</string>
     <string name="notif_rose">Subió a tu objetivo de %1$s. Ahora %2$s.</string>
     <string name="notif_fell">Bajó a tu objetivo de %1$s. Ahora %2$s.</string>
     <string name="notif_off">Las notificaciones están desactivadas, así que no recibirás alertas.</string>
@@ -53,4 +53,11 @@
     <string name="disclaimer">StocksWatch es solo informativa y no constituye asesoramiento financiero, de inversión ni fiscal. Los precios proceden de Yahoo Finance y pueden tener retraso o errores. Las alertas pueden llegar tarde o fallar. Comprueba los precios con tu banco o bróker antes de decidir. Usas la app bajo tu propia responsabilidad.\n\nTu lista, alertas y cantidades de la cartera se quedan en este teléfono y en su copia de seguridad de Android. A la fuente de precios solo se envían tus búsquedas y los símbolos que sigues.</string>
     <string name="widget_desc">Tus acciones y cripto de un vistazo</string>
     <string name="widget_empty">Toca para añadir acciones o cripto.</string>
+    <string name="order_hint">Mantén pulsada y arrastra una fila para cambiar el orden. El widget usa el mismo.</string>
+    <string name="move_up">Mover arriba</string>
+    <string name="move_down">Mover abajo</string>
+    <string name="refresh_title">Actualización de precios</string>
+    <string name="refresh_app">Con la app abierta</string>
+    <string name="refresh_background">Widget y alertas en segundo plano</string>
+    <string name="refresh_info">Android permite 15 minutos como mínimo y puede retrasar una comprobación para ahorrar batería. La flecha del widget actualiza al instante.</string>
 </resources>

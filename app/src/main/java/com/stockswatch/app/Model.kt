@@ -32,6 +32,10 @@ data class AppState(
     val display: String = "EUR",
     val updatedAt: Long = 0,
     val disclaimerSeen: Boolean = false,
+    /** How often prices refresh while the app is open. */
+    val appSeconds: Int = 60,
+    /** How often the background check runs, for the widget and alerts. Android allows 15 or more. */
+    val backgroundMinutes: Int = 15,
 ) {
     /** Null when the exchange rate is not known yet. */
     fun convert(amount: Double, from: String, to: String = display): Double? {
@@ -52,8 +56,17 @@ data class AppState(
         !al.triggered && now != null && if (al.above) now >= al.target else now <= al.target
     }
 
+    /** Puts the asset in the place of [target], which shifts towards the old place. */
+    fun moved(symbol: String, target: String): AppState {
+        val from = assets.indexOfFirst { it.symbol == symbol }
+        val to = assets.indexOfFirst { it.symbol == target }
+        if (from < 0 || to < 0) return this
+        return copy(assets = assets.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
     fun toJson(): String = JSONObject()
         .put("display", display).put("updatedAt", updatedAt).put("disclaimerSeen", disclaimerSeen)
+        .put("appSeconds", appSeconds).put("backgroundMinutes", backgroundMinutes)
         .put("usdRates", JSONObject(usdRates))
         .put("assets", JSONArray(assets.map {
             JSONObject().put("symbol", it.symbol).put("name", it.name).put("crypto", it.crypto)
@@ -86,6 +99,8 @@ data class AppState(
                 display = o.getString("display"),
                 updatedAt = o.getLong("updatedAt"),
                 disclaimerSeen = o.getBoolean("disclaimerSeen"),
+                appSeconds = o.optInt("appSeconds", 60), // missing in data saved by 1.0
+                backgroundMinutes = o.optInt("backgroundMinutes", 15),
             )
         }
     }

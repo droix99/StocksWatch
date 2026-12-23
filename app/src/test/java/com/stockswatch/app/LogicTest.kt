@@ -39,6 +39,22 @@ class LogicTest {
         assertEquals(s, AppState.fromJson(s.toJson()))
     }
 
+    @Test fun dataFromVersion1GetsDefaultIntervals() {
+        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes)":\d+,?"""), "").replace(",}", "}")
+        assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
+        assertEquals(state, AppState.fromJson(old))
+        val changed = state.copy(appSeconds = 30, backgroundMinutes = 60)
+        assertEquals(changed, AppState.fromJson(changed.toJson()))
+    }
+
+    @Test fun movesAssetsBothWays() {
+        val s = AppState(listOf("A", "B", "C").map { aapl.copy(symbol = it) })
+        fun order(from: String, to: String) = s.moved(from, to).assets.joinToString("") { it.symbol }
+        assertEquals("BCA", order("A", "C"))
+        assertEquals("CAB", order("C", "A"))
+        assertEquals("ABC", order("A", "gone"))
+    }
+
     private fun chart(meta: String) =
         """{"chart":{"result":[{"meta":{$meta},"timestamp":[0,50,100],"indicators":{"quote":[{"close":[1000,null,1200]}]}}]}}"""
 

@@ -8,7 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -53,6 +56,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,16 +67,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -157,20 +166,63 @@ private fun EmptyScreen(icon: Int, text: String, onAdd: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets: List<Asset>, row: @Composable (Asset) -> Unit) {
+private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets: List<Asset>, movable: Boolean = false, row: @Composable (Asset) -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    var dragged by remember { mutableStateOf<String?>(null) }
+    var fingerY by remember { mutableFloatStateOf(0f) }
+    var grabY by remember { mutableFloatStateOf(0f) } // where inside the row the finger holds it
+    fun rows() = list.layoutInfo.visibleItemsInfo.filter { it.key is String }
+    val drag = Modifier.pointerInput(Unit) {
+        val edge = 72.dp.toPx()
+        detectDragGesturesAfterLongPress(
+            onDragStart = { at ->
+                rows().find { at.y.toInt() in it.offset until it.offset + it.size }?.let {
+                    fingerY = at.y
+                    grabY = at.y - it.offset
+                    dragged = it.key as String
+                }
+            },
+            onDragEnd = { dragged = null },
+            onDragCancel = { dragged = null },
+        ) { change, amount ->
+            val key = dragged ?: return@detectDragGesturesAfterLongPress
+            change.consume()
+            fingerY = change.position.y
+            if ((fingerY < edge && amount.y < 0) || (fingerY > size.height - edge && amount.y > 0)) list.dispatchRawDelta(amount.y * 3)
+            val shown = rows()
+            val order = Repo.state.value.assets.map { it.symbol }
+            // After a move the layout is one frame old: acting on it again would move the row back.
+            if (shown.map { it.key } != order.filter { s -> shown.any { it.key == s } }) return@detectDragGesturesAfterLongPress
+            val me = shown.find { it.key == key } ?: return@detectDragGesturesAfterLongPress
+            val middle = (fingerY - grabY + me.size / 2).toInt()
+            val over = shown.find { it.key != key && middle in it.offset until it.offset + it.size } ?: return@detectDragGesturesAfterLongPress
+            list.requestScrollToItem(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) // do not follow the moved row
+            Repo.move(key, over.key as String)
+        }
+    }
     PullToRefreshBox(busy, { scope.launch { busy = true; try { failed = !Repo.refresh() } finally { busy = false } } }, Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(if (movable) Modifier.fillMaxSize().then(drag) else Modifier.fillMaxSize(), list, PaddingValues(bottom = 96.dp), userScrollEnabled = dragged == null) {
             item { top() }
             items(assets, { it.symbol }) {
-                row(it)
-                HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                val lifted = dragged == it.symbol
+                val place = if (!lifted) Modifier.animateItem() else Modifier.zIndex(1f)
+                    .graphicsLayer { rows().find { r -> r.key == dragged }?.let { r -> translationY = fingerY - grabY - r.offset } }
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                Column(place) {
+                    row(it)
+                    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
             }
             item {
                 val context = LocalContext.current
                 val stamp = Date(state.updatedAt)
+                if (movable && assets.size > 1) Text(
+                    stringResource(R.string.order_hint), Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     if (failed) stringResource(R.string.refresh_failed)
                     else if (state.updatedAt == 0L) ""
@@ -189,17 +241,25 @@ private fun WatchScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) -> 
     Header(stringResource(R.string.watchlist), state)
     if (state.assets.isEmpty()) return@Column EmptyScreen(R.drawable.ic_trend, stringResource(R.string.empty_watch), onAdd)
     val locale = currentLocale()
-    RefreshableList(state, {}, state.assets) { a ->
+    val up = stringResource(R.string.move_up)
+    val down = stringResource(R.string.move_down)
+    RefreshableList(state, {}, state.assets, movable = true) { a ->
+        val i = state.assets.indexOf(a)
+        // The same reordering for TalkBack, where dragging is not practical.
+        val moves = listOf(up to i - 1, down to i + 1).mapNotNull { (label, to) ->
+            state.assets.getOrNull(to)?.let { CustomAccessibilityAction(label) { Repo.move(a.symbol, it.symbol); true } }
+        }
         AssetRow(
             a, a.name, state.price(a)?.let { money(it, state.display, locale) } ?: "–", percent(a.changePct, locale),
             bell = state.alerts.any { it.symbol == a.symbol && !it.triggered }, spark = true,
+            modifier = Modifier.semantics { customActions = moves },
         ) { onOpen(a.symbol) }
     }
 }
 
 @Composable
-private fun AssetRow(a: Asset, subtitle: String, main: String, sub: String, bell: Boolean = false, spark: Boolean = false, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+private fun AssetRow(a: Asset, subtitle: String, main: String, sub: String, bell: Boolean = false, spark: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Badge(ticker(a))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -428,7 +488,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
             }
             TextButton({ dialog = "alert" }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.add_alert)) }
             if (state.alerts.any { it.symbol == a.symbol }) NotificationsOff()
-            Text(stringResource(R.string.alert_info), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.alert_info, "${state.backgroundMinutes} min"), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             SectionTitle(stringResource(R.string.wallet))
             if (a.qty > 0) Text(quantity(a.qty, locale) + " " + ticker(a) + " ≈ " + show(a.price * a.qty), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodyLarge)
@@ -479,6 +539,14 @@ private fun NotificationsOff() {
 }
 
 @Composable
+private fun Choice(title: String, options: List<Pair<Int, String>>, selected: Int, onSelect: (Int) -> Unit) {
+    Text(title, Modifier.padding(horizontal = 20.dp))
+    Row(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+        options.forEach { (value, label) -> FilterChip(selected == value, { onSelect(value) }, { Text(label) }) }
+    }
+}
+
+@Composable
 private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
     Header(stringResource(R.string.settings), state)
     NotificationsOff()
@@ -501,6 +569,11 @@ private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().vert
             }
         }
     }
+
+    SectionTitle(stringResource(R.string.refresh_title))
+    Choice(stringResource(R.string.refresh_app), listOf(30 to "30 s", 60 to "1 min", 300 to "5 min"), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
+    Choice(stringResource(R.string.refresh_background), listOf(15 to "15 min", 30 to "30 min", 60 to "60 min"), state.backgroundMinutes, Repo::setBackgroundMinutes)
+    Text(stringResource(R.string.refresh_info), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     val links = LocalUriHandler.current
     Card({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)) {

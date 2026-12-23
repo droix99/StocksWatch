@@ -39,7 +39,7 @@
     <string name="rises_to">When it rises to %1$s</string>
     <string name="falls_to">When it falls to %1$s</string>
     <string name="reached">Reached</string>
-    <string name="alert_info">Prices are checked about every 15 minutes in the background, so an alert can be late. Each alert fires once.</string>
+    <string name="alert_info">Prices are checked about every %1$s in the background, so an alert can be late. Each alert fires once.</string>
     <string name="notif_rose">Rose to your target of %1$s. Now %2$s.</string>
     <string name="notif_fell">Fell to your target of %1$s. Now %2$s.</string>
     <string name="notif_off">Notifications are off, so alerts cannot reach you.</string>
@@ -54,4 +54,11 @@
     <string name="disclaimer">StocksWatch is for information only and is not financial, investment or tax advice. Prices come from Yahoo Finance and can be delayed or wrong. Alerts can be late or fail. Check prices with your bank or broker before any decision. You use the app at your own risk.\n\nYour list, alerts and wallet amounts stay on this phone and in its Android backup. Only your searches and the symbols you follow are sent to the price source.</string>
     <string name="widget_desc">Your stocks and crypto at a glance</string>
     <string name="widget_empty">Tap to add a stock or crypto.</string>
+    <string name="order_hint">Hold and drag a row to change the order. The widget uses the same order.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="refresh_title">Price refresh</string>
+    <string name="refresh_app">While the app is open</string>
+    <string name="refresh_background">Widget and alerts in the background</string>
+    <string name="refresh_info">Android allows 15 minutes at the shortest and can delay a check to save battery. The arrow on the widget refreshes at once.</string>
 </resources>

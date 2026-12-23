@@ -27,12 +27,15 @@ class App : Application() {
         super.onCreate()
         Repo.init(this)
         createChannel(this)
-        // 15 minutes is the shortest period that Android allows for background work.
-        val work = PeriodicWorkRequestBuilder<PriceWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
-            .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork("prices", ExistingPeriodicWorkPolicy.KEEP, work)
+        schedulePrices(this, Repo.state.value.backgroundMinutes, ExistingPeriodicWorkPolicy.KEEP)
     }
+}
+
+fun schedulePrices(context: Context, minutes: Int, policy: ExistingPeriodicWorkPolicy) {
+    val work = PeriodicWorkRequestBuilder<PriceWorker>(minutes.toLong(), TimeUnit.MINUTES)
+        .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+        .build()
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork("prices", policy, work)
 }
 
 class PriceWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

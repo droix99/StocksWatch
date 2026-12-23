@@ -38,7 +38,7 @@
     <string name="rises_to">Quando sale a %1$s</string>
     <string name="falls_to">Quando scende a %1$s</string>
     <string name="reached">Raggiunto</string>
-    <string name="alert_info">I prezzi vengono controllati in background circa ogni 15 minuti, quindi un avviso può arrivare in ritardo. Ogni avviso scatta una volta.</string>
+    <string name="alert_info">I prezzi vengono controllati in background circa ogni %1$s, quindi un avviso può arrivare in ritardo. Ogni avviso scatta una volta.</string>
     <string name="notif_rose">Salito al tuo obiettivo di %1$s. Ora %2$s.</string>
     <string name="notif_fell">Sceso al tuo obiettivo di %1$s. Ora %2$s.</string>
     <string name="notif_off">Le notifiche sono disattivate, quindi gli avvisi non possono arrivarti.</string>
@@ -53,4 +53,11 @@
     <string name="disclaimer">StocksWatch ha solo scopo informativo e non costituisce consulenza finanziaria, d’investimento o fiscale. I prezzi provengono da Yahoo Finance e possono essere in ritardo o errati. Gli avvisi possono tardare o non arrivare. Verifica i prezzi presso la tua banca o il tuo broker prima di ogni decisione. Usi l’app a tuo rischio.\n\nLista, avvisi e quantità del wallet restano su questo telefono e nel suo backup Android. Alla fonte dei prezzi vengono inviati solo le tue ricerche e i simboli che segui.</string>
     <string name="widget_desc">Le tue azioni e cripto a colpo d’occhio</string>
     <string name="widget_empty">Tocca per aggiungere azioni o cripto.</string>
+    <string name="order_hint">Tieni premuta e trascina una riga per cambiare l’ordine. Vale anche per il widget.</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
+    <string name="refresh_title">Aggiornamento dei prezzi</string>
+    <string name="refresh_app">Con l’app aperta</string>
+    <string name="refresh_background">Widget e avvisi in background</string>
+    <string name="refresh_info">Android consente almeno 15 minuti e può ritardare un controllo per risparmiare batteria. La freccia sul widget aggiorna subito.</string>
 </resources>

@@ -38,7 +38,7 @@
     <string name="rises_to">Kad naraste na %1$s</string>
     <string name="falls_to">Kad padne na %1$s</string>
     <string name="reached">Dosegnuto</string>
-    <string name="alert_info">Cijene se u pozadini provjeravaju otprilike svakih 15 minuta, pa alarm može kasniti. Svaki alarm javlja se jednom.</string>
+    <string name="alert_info">Cijene se u pozadini provjeravaju otprilike svakih %1$s, pa alarm može kasniti. Svaki alarm javlja se jednom.</string>
     <string name="notif_rose">Dosegnut cilj %1$s prema gore. Sada %2$s.</string>
     <string name="notif_fell">Dosegnut cilj %1$s prema dolje. Sada %2$s.</string>
     <string name="notif_off">Obavijesti su isključene pa te alarmi ne mogu doseći.</string>
@@ -53,4 +53,11 @@
     <string name="disclaimer">StocksWatch služi samo za informiranje i nije financijski, investicijski ni porezni savjet. Cijene dolaze s Yahoo Finance i mogu kasniti ili biti netočne. Alarmi mogu kasniti ili zakazati. Prije svake odluke provjeri cijene kod svoje banke ili brokera. Aplikaciju koristiš na vlastitu odgovornost.\n\nPopis, alarmi i količine u novčaniku ostaju na ovom telefonu i u njegovoj Android sigurnosnoj kopiji. Izvoru cijena šalju se samo tvoja pretraživanja i oznake koje pratiš.</string>
     <string name="widget_desc">Tvoje dionice i kripto na jednom mjestu</string>
     <string name="widget_empty">Dodirni i dodaj dionicu ili kripto.</string>
+    <string name="order_hint">Zadrži i povuci redak za drugi redoslijed. Isti vrijedi i za widget.</string>
+    <string name="move_up">Pomakni gore</string>
+    <string name="move_down">Pomakni dolje</string>
+    <string name="refresh_title">Osvježavanje cijena</string>
+    <string name="refresh_app">Dok je aplikacija otvorena</string>
+    <string name="refresh_background">Widget i alarmi u pozadini</string>
+    <string name="refresh_info">Android dopušta najmanje 15 minuta i može odgoditi provjeru radi štednje baterije. Strelica na widgetu osvježava odmah.</string>
 </resources>

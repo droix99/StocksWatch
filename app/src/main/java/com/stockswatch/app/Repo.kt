@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
 import androidx.glance.appwidget.updateAll
+import androidx.work.ExistingPeriodicWorkPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +67,13 @@ object Repo {
 
     fun remove(symbol: String) =
         update { s -> s.copy(assets = s.assets.filter { it.symbol != symbol }, alerts = s.alerts.filter { it.symbol != symbol }) }
+
+    fun move(symbol: String, target: String) = update { it.moved(symbol, target) }
+
+    fun setBackgroundMinutes(minutes: Int) {
+        update { it.copy(backgroundMinutes = minutes) }
+        schedulePrices(app, minutes, ExistingPeriodicWorkPolicy.UPDATE)
+    }
 
     fun addAlert(symbol: String, above: Boolean, target: Double) =
         update { it.copy(alerts = it.alerts + Alert(System.currentTimeMillis(), symbol, above, target, it.display)) }

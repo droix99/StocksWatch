@@ -12,6 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() { // AppCompat brings the in-app language choice before Android 13
@@ -25,9 +28,11 @@ class MainActivity : AppCompatActivity() { // AppCompat brings the in-app langua
         setContent { AppTheme { AppScreen(openSymbol) { openSymbol = it } } }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    Repo.refresh()
-                    delay(60_000)
+                Repo.state.map { it.appSeconds }.distinctUntilChanged().collectLatest { seconds ->
+                    while (true) {
+                        Repo.refresh()
+                        delay(seconds * 1000L)
+                    }
                 }
             }
         }
