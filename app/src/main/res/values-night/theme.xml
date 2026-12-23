@@ -1,0 +1,6 @@
+<resources>
+    <color name="window">#0D1311</color>
+    <style name="Theme.StocksWatch" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+</resources>

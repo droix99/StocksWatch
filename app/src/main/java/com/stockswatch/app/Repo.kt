@@ -1,0 +1,115 @@
+package com.stockswatch.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
+import androidx.core.content.edit
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.Currency
+import java.util.Locale
+
+/** The single source of truth for the screens, the widget and the background check (all one process). */
+object Repo {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private lateinit var app: Context
+    private lateinit var prefs: SharedPreferences
+    private val _state = MutableStateFlow(AppState())
+    val state: StateFlow<AppState> = _state
+    private val refreshing = Mutex()
+
+    fun init(context: Context) {
+        app = context
+        prefs = context.getSharedPreferences("stockswatch", Context.MODE_PRIVATE)
+        _state.value = prefs.getString("state", null)?.let(AppState::fromJson) ?: AppState(display = defaultCurrency())
+        scope.launch { state.collectLatest { delay(300); PricesWidget().updateAll(app) } }
+    }
+
+    private fun defaultCurrency() =
+        if (runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrNull() == "EUR") "EUR" else "USD"
+
+    @Synchronized
+    fun update(change: (AppState) -> AppState) {
+        _state.value = change(_state.value)
+        prefs.edit { putString("state", _state.value.toJson()) }
+    }
+
+    /** Loads the price and exchange rate, without saving the asset. Throws when the price cannot be loaded. */
+    suspend fun load(hit: Hit): Asset {
+        val q = Yahoo.chart(hit.symbol, hit.crypto, Range.Day)
+        val rates = loadRates(setOf(q.currency, "EUR") - state.value.usdRates.keys)
+        update { it.copy(usdRates = it.usdRates + rates) }
+        return Asset(hit.symbol, hit.name, hit.crypto, q.currency, q.price, q.changePct, q.closes)
+    }
+
+    /** Adds the asset, or replaces the one with the same symbol. */
+    fun put(asset: Asset) = update { s ->
+        val known = s.assets.any { it.symbol == asset.symbol }
+        s.copy(assets = if (known) s.assets.map { if (it.symbol == asset.symbol) asset else it } else s.assets + asset)
+    }
+
+    fun setQty(symbol: String, qty: Double) =
+        update { s -> s.copy(assets = s.assets.map { if (it.symbol == symbol) it.copy(qty = qty) else it }) }
+
+    fun remove(symbol: String) =
+        update { s -> s.copy(assets = s.assets.filter { it.symbol != symbol }, alerts = s.alerts.filter { it.symbol != symbol }) }
+
+    fun addAlert(symbol: String, above: Boolean, target: Double) =
+        update { it.copy(alerts = it.alerts + Alert(System.currentTimeMillis(), symbol, above, target, it.display)) }
+
+    fun removeAlert(id: Long) = update { s -> s.copy(alerts = s.alerts.filter { it.id != id }) }
+
+    /** Fetches all prices, sends due alerts and redraws the widget. False if anything could not be loaded. */
+    suspend fun refresh(): Boolean = refreshing.withLock {
+        val before = state.value
+        if (before.assets.isEmpty()) return true
+        // shortcut: one request per asset, switch to a batch endpoint if lists grow past ~50
+        val quotes = fetchAll(before.assets.associate { it.symbol to it.crypto })
+        val wanted = before.assets.map { it.currency }.toSet() + "EUR"
+        val rates = loadRates(wanted - "USD")
+        update { s ->
+            s.copy(
+                assets = s.assets.map { a ->
+                    quotes[a.symbol]?.let { a.copy(currency = it.currency, price = it.price, changePct = it.changePct, spark = it.closes) } ?: a
+                },
+                usdRates = s.usdRates + rates,
+                updatedAt = if (quotes.isEmpty()) s.updatedAt else System.currentTimeMillis(),
+            )
+        }
+        val sent = state.value.let { s -> s.dueAlerts(quotes.keys).filter { notifyAlert(app, s, it) } }.map { it.id }
+        if (sent.isNotEmpty()) update { s -> s.copy(alerts = s.alerts.map { if (it.id in sent) it.copy(triggered = true) else it }) }
+        PricesWidget().updateAll(app)
+        quotes.size == before.assets.size && rates.size == (wanted - "USD").size
+    }
+
+    private suspend fun loadRates(currencies: Set<String>) =
+        fetchAll((currencies - "USD").associate { "${it}USD=X" to false }).map { (k, v) -> k.take(3) to v.price }.toMap()
+
+    private suspend fun fetchAll(symbols: Map<String, Boolean>): Map<String, Quote> = coroutineScope {
+        symbols.map { (symbol, crypto) ->
+            async {
+                try {
+                    symbol to Yahoo.chart(symbol, crypto, Range.Day)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) { // network or an unexpected reply: keep the last known price
+                    Log.w("StocksWatch", "No price for $symbol: $e")
+                    null
+                }
+            }
+        }.awaitAll().filterNotNull().toMap()
+    }
+}
