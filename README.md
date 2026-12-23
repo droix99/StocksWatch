@@ -23,10 +23,9 @@ APK: `app\build\outputs\apk\release\app-release.apk`. Pot do SDK bere iz `ANDROI
 
 ## Pred objavo
 
-1. V `Screens.kt` nastavi `COFFEE_URL` na svojo stran.
-2. V `app/build.gradle.kts` zamenjaj razhroščevalni podpis s svojim ključem. Oznake `applicationId` po objavi ni več mogoče spremeniti.
-3. Yahoo Finance je neuradni vir brez ključa in jamstva. Za javno ali komercialno objavo preveri pogoje ali uporabi licenčni vir (zamenja se samo `Yahoo.kt`).
-4. Za Google Play preveri pravila o zunanjih povezavah za donacije.
+1. V `app/build.gradle.kts` zamenjaj razhroščevalni podpis s svojim ključem. Oznake `applicationId` po objavi ni več mogoče spremeniti.
+2. Yahoo Finance je neuradni vir brez ključa in jamstva. Za javno ali komercialno objavo preveri pogoje ali uporabi licenčni vir (zamenja se samo `Yahoo.kt`).
+3. Za Google Play preveri pravila o zunanjih povezavah za donacije.
 
 ## Znane omejitve
 

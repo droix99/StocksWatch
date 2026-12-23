@@ -82,8 +82,7 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.Locale
 
-/** Put your own page here, for example https://buymeacoffee.com/yourname */
-const val COFFEE_URL = "https://buymeacoffee.com/"
+const val COFFEE_URL = "https://buymeacoffee.com/zgr0sf6qzi"
 
 private val popular = listOf(
     Hit("BTC-USD", "Bitcoin", true, ""), Hit("ETH-USD", "Ethereum", true, ""), Hit("SOL-USD", "Solana", true, ""),
