@@ -50,7 +50,7 @@ object Repo {
 
     /** Loads the price and exchange rate, without saving the asset. Throws when the price cannot be loaded. */
     suspend fun load(hit: Hit): Asset {
-        val q = Yahoo.chart(hit.symbol, hit.crypto, Range.Day)
+        val q = Yahoo.latest(hit.symbol, hit.crypto)
         val rates = loadRates(setOf(q.currency, "EUR") - state.value.usdRates.keys)
         update { it.copy(usdRates = it.usdRates + rates) }
         return Asset(hit.symbol, hit.name, hit.crypto, q.currency, q.price, q.changePct, q.closes)
@@ -110,7 +110,7 @@ object Repo {
         symbols.map { (symbol, crypto) ->
             async {
                 try {
-                    symbol to Yahoo.chart(symbol, crypto, Range.Day)
+                    symbol to Yahoo.latest(symbol, crypto)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) { // network or an unexpected reply: keep the last known price

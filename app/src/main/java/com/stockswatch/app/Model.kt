@@ -13,7 +13,10 @@ data class Asset(
     val changePct: Double,
     val spark: List<Double>,
     val qty: Double = 0.0,
-)
+) {
+    /** The price the change is measured from: the previous close, or 24 h ago for crypto. */
+    val before get() = price / (1 + changePct / 100)
+}
 
 data class Alert(
     val id: Long,
@@ -36,6 +39,8 @@ data class AppState(
     val appSeconds: Int = 60,
     /** How often the background check runs, for the widget and alerts. Android allows 15 or more. */
     val backgroundMinutes: Int = 15,
+    /** The detail chart shows candles instead of a line. */
+    val candles: Boolean = false,
 ) {
     /** Null when the exchange rate is not known yet. */
     fun convert(amount: Double, from: String, to: String = display): Double? {
@@ -48,7 +53,7 @@ data class AppState(
 
     val holdings get() = assets.filter { it.qty > 0 }
     val total get() = holdings.sumOf { value(it) ?: 0.0 }
-    val totalBefore get() = holdings.sumOf { (value(it) ?: 0.0) / (1 + it.changePct / 100) }
+    val totalBefore get() = holdings.sumOf { (convert(it.before, it.currency) ?: 0.0) * it.qty }
 
     /** Alerts whose target is reached, looking only at symbols with a [fresh] price. */
     fun dueAlerts(fresh: Set<String>) = alerts.filter { al ->
@@ -66,7 +71,7 @@ data class AppState(
 
     fun toJson(): String = JSONObject()
         .put("display", display).put("updatedAt", updatedAt).put("disclaimerSeen", disclaimerSeen)
-        .put("appSeconds", appSeconds).put("backgroundMinutes", backgroundMinutes)
+        .put("appSeconds", appSeconds).put("backgroundMinutes", backgroundMinutes).put("candles", candles)
         .put("usdRates", JSONObject(usdRates))
         .put("assets", JSONArray(assets.map {
             JSONObject().put("symbol", it.symbol).put("name", it.name).put("crypto", it.crypto)
@@ -101,6 +106,7 @@ data class AppState(
                 disclaimerSeen = o.getBoolean("disclaimerSeen"),
                 appSeconds = o.optInt("appSeconds", 60), // missing in data saved by 1.0
                 backgroundMinutes = o.optInt("backgroundMinutes", 15),
+                candles = o.optBoolean("candles"),
             )
         }
     }

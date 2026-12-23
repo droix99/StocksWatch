@@ -60,4 +60,14 @@
     <string name="refresh_app">Dok je aplikacija otvorena</string>
     <string name="refresh_background">Widget i alarmi u pozadini</string>
     <string name="refresh_info">Android dopušta najmanje 15 minuta i može odgoditi provjeru radi štednje baterije. Strelica na widgetu osvježava odmah.</string>
+    <string name="movers">Najveći pomaci</string>
+    <string name="chart_line">Linijski graf</string>
+    <string name="chart_candles">Svijećnjaci</string>
+    <string name="price_open">Otvaranje</string>
+    <string name="price_high">Najviša</string>
+    <string name="price_low">Najniža</string>
+    <string name="price_close">Zatvaranje</string>
+    <string name="price_range">Raspon cijene</string>
+    <string name="year_range">52 tjedna</string>
+    <string name="to_target">%1$s do cilja</string>
 </resources>

@@ -60,4 +60,14 @@
     <string name="refresh_app">Bei geöffneter App</string>
     <string name="refresh_background">Widget und Alarme im Hintergrund</string>
     <string name="refresh_info">Android erlaubt mindestens 15 Minuten und kann eine Prüfung verzögern, um Akku zu sparen. Der Pfeil im Widget aktualisiert sofort.</string>
+    <string name="movers">Größte Bewegungen</string>
+    <string name="chart_line">Liniendiagramm</string>
+    <string name="chart_candles">Kerzendiagramm</string>
+    <string name="price_open">Eröffnung</string>
+    <string name="price_high">Hoch</string>
+    <string name="price_low">Tief</string>
+    <string name="price_close">Schluss</string>
+    <string name="price_range">Preisspanne</string>
+    <string name="year_range">52 Wochen</string>
+    <string name="to_target">%1$s bis zum Ziel</string>
 </resources>

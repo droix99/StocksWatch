@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,23 +26,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -50,12 +53,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,16 +70,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -88,8 +99,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.math.MathContext
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 const val COFFEE_URL = "https://buymeacoffee.com/zgr0sf6qzi"
 
@@ -110,7 +126,7 @@ fun AppScreen(symbol: String?, open: (String?) -> Unit) {
     }
     val asset = state.assets.find { it.symbol == openHere }
     when {
-        asset != null -> DetailScreen(state, asset) { openHere = null }
+        asset != null -> key(asset.symbol) { DetailScreen(state, asset) { openHere = null } }
         searching -> SearchScreen(state, forWallet = tab == 1) { searching = false }
         else -> Scaffold(
             bottomBar = {
@@ -123,7 +139,7 @@ fun AppScreen(symbol: String?, open: (String?) -> Unit) {
             },
             floatingActionButton = {
                 val empty = if (tab == 0) state.assets.isEmpty() else state.holdings.isEmpty()
-                if (tab != 2 && !empty) ExtendedFloatingActionButton({ searching = true }) {
+                if (tab != 2 && !empty) ExtendedFloatingActionButton({ searching = true }, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
                     AppIcon(R.drawable.ic_add, null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.add))
@@ -158,10 +174,20 @@ private fun Header(title: String, state: AppState) {
 @Composable
 private fun EmptyScreen(icon: Int, text: String, onAdd: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(40.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-        AppIcon(icon, null, Modifier.size(56.dp))
+        Box(Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(28.dp)), Alignment.Center) {
+            Icon(painterResource(icon), null, Modifier.size(44.dp), MaterialTheme.colorScheme.onPrimaryContainer)
+        }
         Text(text, Modifier.padding(vertical = 24.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
         Button(onAdd) { Text(stringResource(R.string.add)) }
     }
+}
+
+/** Makes list rows look like one panel, while each stays a row of its own. */
+@Composable
+private fun Modifier.grouped(i: Int, last: Int, color: Color = MaterialTheme.colorScheme.surfaceContainerLow): Modifier {
+    val top = if (i == 0) 20.dp else 0.dp
+    val bottom = if (i == last) 20.dp else 0.dp
+    return padding(horizontal = 12.dp).clip(RoundedCornerShape(top, top, bottom, bottom)).background(color)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -208,12 +234,13 @@ private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets
             item { top() }
             items(assets, { it.symbol }) {
                 val lifted = dragged == it.symbol
-                val place = if (!lifted) Modifier.animateItem() else Modifier.zIndex(1f)
+                val i = assets.indexOf(it)
+                val place = if (!lifted) Modifier.animateItem().grouped(i, assets.lastIndex) else Modifier.zIndex(1f)
                     .graphicsLayer { rows().find { r -> r.key == dragged }?.let { r -> translationY = fingerY - grabY - r.offset } }
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .grouped(0, 0, MaterialTheme.colorScheme.primaryContainer)
                 Column(place) {
                     row(it)
-                    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    if (i < assets.lastIndex && !lifted) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
             item {
@@ -243,38 +270,80 @@ private fun WatchScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) -> 
     val locale = currentLocale()
     val up = stringResource(R.string.move_up)
     val down = stringResource(R.string.move_down)
-    RefreshableList(state, {}, state.assets, movable = true) { a ->
+    RefreshableList(state, { if (state.assets.size > 1) Movers(state.assets, onOpen) }, state.assets, movable = true) { a ->
         val i = state.assets.indexOf(a)
         // The same reordering for TalkBack, where dragging is not practical.
         val moves = listOf(up to i - 1, down to i + 1).mapNotNull { (label, to) ->
             state.assets.getOrNull(to)?.let { CustomAccessibilityAction(label) { Repo.move(a.symbol, it.symbol); true } }
         }
         AssetRow(
-            a, a.name, state.price(a)?.let { money(it, state.display, locale) } ?: "–", percent(a.changePct, locale),
-            bell = state.alerts.any { it.symbol == a.symbol && !it.triggered }, spark = true,
-            modifier = Modifier.semantics { customActions = moves },
+            a, state.price(a)?.let { money(it, state.display, locale) } ?: "–", 
+            bell = state.alerts.any { it.symbol == a.symbol && !it.triggered }, modifier = Modifier.semantics { customActions = moves },
+            left = { Subtitle(a.name) }, middle = { Spark(a, Modifier.size(80.dp, 34.dp)) },
         ) { onOpen(a.symbol) }
     }
 }
 
+/** Up to six assets that moved the most, from the best to the worst, around a common zero line. */
 @Composable
-private fun AssetRow(a: Asset, subtitle: String, main: String, sub: String, bell: Boolean = false, spark: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Badge(ticker(a))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(ticker(a), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (bell) AppIcon(R.drawable.ic_bell, stringResource(R.string.alerts), Modifier.padding(start = 6.dp).size(14.dp))
+private fun Movers(assets: List<Asset>, onOpen: (String) -> Unit) = Board {
+    val top = assets.sortedByDescending { abs(it.changePct) }.take(6).sortedByDescending { it.changePct }
+    val most = top.maxOf { abs(it.changePct) }.coerceAtLeast(0.01)
+    val locale = currentLocale()
+    val text = with(LocalDensity.current) { 18.sp.toDp() }
+    val small = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
+    Text(stringResource(R.string.movers), Modifier.padding(bottom = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+    Row(Modifier.fillMaxWidth()) {
+        top.forEach { a ->
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { onOpen(a.symbol) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                for (up in listOf(true, false)) {
+                    if (top.none { (it.changePct >= 0) == up }) continue
+                    if (!up) Spacer(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)))
+                    Column(Modifier.height(text + (4 + 44 * (if (up) top.first().changePct else -top.last().changePct) / most).dp), if (up) Arrangement.Bottom else Arrangement.Top, Alignment.CenterHorizontally) {
+                        if ((a.changePct >= 0) != up) return@Column
+                        val round = 4.dp
+                        val shape = if (up) RoundedCornerShape(topStart = round, topEnd = round) else RoundedCornerShape(bottomStart = round, bottomEnd = round)
+                        val value = @Composable { Text(percent(a.changePct, locale, 1), Modifier.padding(horizontal = 2.dp), style = small, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, small.fontSize)) }
+                        if (up) value()
+                        Spacer(Modifier.size(22.dp, (44 * abs(a.changePct) / most).dp.coerceAtLeast(2.dp)).background(trendColor(a.changePct), shape))
+                        if (!up) value()
+                    }
+                }
+                if (top.last().changePct >= 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)))
+                Text(ticker(a).substringBefore('.'), Modifier.padding(start = 3.dp, end = 3.dp, top = 6.dp, bottom = 2.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 12.sp))
             }
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (spark) PriceLine(a.spark, trendColor(a.changePct), Modifier.size(56.dp, 28.dp))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(main, fontWeight = FontWeight.SemiBold, maxLines = 1, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))
-            Text(sub, color = trendColor(a.changePct), maxLines = 1, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
         }
     }
 }
+
+@Composable
+private fun Subtitle(text: String) =
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+@Composable
+private fun AssetRow(
+    a: Asset, main: String, bell: Boolean = false, modifier: Modifier = Modifier,
+    left: @Composable () -> Unit, middle: @Composable () -> Unit, key: Color? = null, onClick: () -> Unit,
+) {
+    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        if (key != null) Spacer(Modifier.size(6.dp, 32.dp).background(key, CircleShape))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ticker(a), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (bell) Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.alerts), Modifier.padding(start = 6.dp).size(14.dp), MaterialTheme.colorScheme.primary)
+            }
+            left()
+        }
+        middle()
+        Column(Modifier.widthIn(min = 88.dp), Arrangement.spacedBy(3.dp), Alignment.End) {
+            Text(main, color = movingColor(a.price), fontWeight = FontWeight.SemiBold, maxLines = 1, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum", letterSpacing = 0.sp))
+            ChangePill(percent(a.changePct, currentLocale()), a.changePct)
+        }
+    }
+}
+
+/** Colors for the five largest holdings, readable next to each other with color blindness too; the rest share gray. */
+private val shares = listOf(0xFF4F86F0, 0xFFC98500, 0xFF9085E9, 0xFF1FA6B8, 0xFFD55181).map { Color(it) }
 
 @Composable
 private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) -> Unit) = Column {
@@ -283,22 +352,34 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     val locale = currentLocale()
     val total = state.total
     val change = total - state.totalBefore
+    val sorted = state.holdings.sortedByDescending { state.value(it) ?: 0.0 }
+    val largest = sorted.take(shares.size).map { it.symbol }
+    val keys = state.assets.map { it.symbol }.filter { it in largest }.zip(shares).toMap() // by list order, so a price move does not swap colors
+    fun part(a: Asset) = if (total > 0) (state.value(a) ?: 0.0) / total else 0.0
     val top = @Composable {
-        Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)) {
-            Column(Modifier.padding(20.dp)) {
-                Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyMedium)
-                Text("≈ " + money(total, state.display, locale), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 32.sp))
-                if (total > 0) Text(
-                    signedMoney(change, state.display, locale) + "  (" + percent(change / state.totalBefore * 100, locale) + ")",
-                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-                )
-                if (state.holdings.any { state.value(it) == null }) Text(stringResource(R.string.rate_missing), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+        Board {
+            Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("≈ " + money(total, state.display, locale), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 38.sp))
+            if (total > 0) {
+                val pct = change / state.totalBefore * 100
+                Row(Modifier.padding(bottom = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    ChangePill(percent(pct, locale), pct, MaterialTheme.typography.labelLarge)
+                    Text(signedMoney(change, state.display, locale, total), style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape), Arrangement.spacedBy(2.dp)) {
+                    sorted.filter { part(it) > 0.004 }.forEach { Spacer(Modifier.weight(part(it).toFloat()).fillMaxHeight().background(keys[it.symbol] ?: Color.Gray)) }
+                }
             }
+            if (state.holdings.any { state.value(it) == null }) Text(stringResource(R.string.rate_missing), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
         }
     }
-    RefreshableList(state, top, state.holdings.sortedByDescending { state.value(it) ?: 0.0 }) { a ->
-        AssetRow(a, quantity(a.qty, locale) + " × " + (state.price(a)?.let { money(it, state.display, locale) } ?: "–"),
-            state.value(a)?.let { money(it, state.display, locale) } ?: "–", percent(a.changePct, locale)) { onOpen(a.symbol) }
+    val whole = NumberFormat.getPercentInstance(locale)
+    RefreshableList(state, top, sorted) { a ->
+        AssetRow(
+            a, state.value(a)?.let { money(it, state.display, locale) } ?: "–", key = keys[a.symbol] ?: Color.Gray,
+            left = { Subtitle(quantity(a.qty, locale) + " × " + (state.price(a)?.let { money(it, state.display, locale) } ?: "–")) },
+            middle = { Text(whole.format(part(a)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        ) { onOpen(a.symbol) }
     }
 }
 
@@ -365,16 +446,15 @@ private fun SearchScreen(state: AppState, forWallet: Boolean, onClose: () -> Uni
         val blank = text.isBlank()
         val mine = if (forWallet) state.assets.map { Hit(it.symbol, it.name, it.crypto, "") } else emptyList()
         val shown = if (blank) (mine + popular).distinctBy { it.symbol } else hits
-        LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (blank) item { SectionTitle(stringResource(if (mine.isEmpty()) R.string.popular else R.string.suggestions)) }
             when {
                 failed -> item { Text(stringResource(R.string.search_failed), Modifier.padding(20.dp), color = MaterialTheme.colorScheme.error) }
                 shown == null -> item { Box(Modifier.fillMaxWidth().padding(40.dp), Alignment.Center) { CircularProgressIndicator() } }
                 shown.isEmpty() -> item { Text(stringResource(R.string.no_results), Modifier.padding(20.dp)) }
-                else -> items(shown, { it.symbol }) { hit ->
+                else -> itemsIndexed(shown, { _, it -> it.symbol }) { i, hit ->
                     val onList = hit.symbol in owned
-                    Row(Modifier.fillMaxWidth().clickable(enabled = loading == null && (forWallet || !onList)) { pick(hit) }.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                        Badge(hit.symbol)
+                    Row(Modifier.grouped(i, shown.lastIndex).fillMaxWidth().clickable(enabled = loading == null && (forWallet || !onList)) { pick(hit) }.padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(hit.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(listOf(hit.symbol, if (hit.crypto) stringResource(R.string.crypto) else hit.exchange).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -382,7 +462,7 @@ private fun SearchScreen(state: AppState, forWallet: Boolean, onClose: () -> Uni
                         when {
                             loading == hit.symbol -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             onList && !forWallet -> Text(stringResource(R.string.on_list), style = MaterialTheme.typography.bodySmall)
-                            else -> AppIcon(R.drawable.ic_add, null)
+                            else -> Icon(painterResource(R.drawable.ic_add), null, Modifier.size(24.dp), MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -418,81 +498,128 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
     val locale = currentLocale()
     val context = LocalContext.current
     var range by rememberSaveable { mutableStateOf(Range.Day) }
-    var loaded by remember { mutableStateOf<Quote?>(null) }
+    var loaded by remember { mutableStateOf<Pair<Range, Quote>?>(null) }
     var failed by remember { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf("") }
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    fun show(amount: Double) = state.convert(amount, a.currency)?.let { money(it, state.display, locale) } ?: "–"
+    val rate = state.convert(1.0, a.currency)
+    val currency = if (rate == null) a.currency else state.display // without an exchange rate the original price still helps
+    fun own(amount: Double) = amount * (rate ?: 1.0)
+    fun show(amount: Double) = money(amount, currency, locale)
+    val price = own(a.price)
 
-    LaunchedEffect(a.symbol, range) {
-        loaded = null
+    LaunchedEffect(range, state.updatedAt) { // follows every price refresh, the old chart stays until the new one is here
         failed = false
-        if (range != Range.Day) try {
-            loaded = Yahoo.chart(a.symbol, a.crypto, range)
+        try {
+            loaded = range to Yahoo.chart(a.symbol, a.crypto, range)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             failed = true
         }
     }
-    val closes = if (range == Range.Day) a.spark else loaded?.closes
-    val change = if (range == Range.Day) a.changePct else closes?.takeIf { it.size > 1 }?.let { (a.price / it.first() - 1) * 100 }
+    val chart = loaded?.takeIf { it.second.candles.size > 1 && !(failed && it.first != range) }
+    val shown = chart?.first ?: Range.Day // without a chart only the change of the day is known
+    // shortcut: past prices use today's exchange rate, load a rate history if exact past values matter
+    val data = remember(chart, a.price, rate, state.candles) {
+        chart?.second?.candles?.let { if (state.candles) it.merged(shown.step) else it }?.endingAt(a.price)
+            ?.map { Candle(it.time, own(it.open), own(it.high), own(it.low), own(it.close)) }
+    }
+    val base = if (shown == Range.Day || data == null) own(a.before) else data.first().open
+    var selected by remember(shown, state.candles) { mutableStateOf<Int?>(null) }
+    val at = selected?.let { data?.getOrNull(it) }
+    val seen = at?.close ?: price
+    val change = (seen / base - 1) * 100
+    val alerts = state.alerts.filter { it.symbol == a.symbol }
+    fun time(seconds: Long, long: Boolean): String {
+        val clock = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+        val skeleton = when (shown) {
+            Range.Day -> clock
+            Range.Week -> if (long) "EEEd$clock" else "EEE"
+            Range.Month -> if (long) "EEEdMMM" else "dMMM"
+            Range.Year -> if (long) "dMMMyyyy" else "MMMyy"
+        }
+        return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(Date(seconds * 1000))
+    }
+    fun period(r: Range) = if (r == Range.Day && a.crypto) R.string.last_24h else r.label
 
     Scaffold(topBar = {
-        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { AppIcon(R.drawable.ic_back, stringResource(R.string.back)) }
-            Text(a.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(ticker(a), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Subtitle(a.name)
+            }
+            CurrencySwitch(state.display)
             IconButton({ dialog = "delete" }) { AppIcon(R.drawable.ic_delete, stringResource(R.string.delete)) }
         }
     }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
-            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(show(a.price), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 36.sp))
-                    Text(
-                        (change?.let { percent(it, locale) + "  " } ?: "") + stringResource(if (range == Range.Day && a.crypto) R.string.last_24h else range.label),
-                        color = trendColor(change ?: 0.0), fontWeight = FontWeight.Medium,
-                    )
+            Board {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(show(seen), Modifier.weight(1f).padding(end = 8.dp), color = if (at == null) movingColor(a.price) else Color.Unspecified, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 38.sp))
+                    Segments(
+                        listOf(Option(false, stringResource(R.string.chart_line), R.drawable.ic_trend), Option(true, stringResource(R.string.chart_candles), R.drawable.ic_candles)),
+                        state.candles,
+                    ) { candles -> Repo.update { it.copy(candles = candles) } }
                 }
-                CurrencySwitch(state.display)
-            }
-            Box(Modifier.fillMaxWidth().height(200.dp).padding(vertical = 16.dp), Alignment.Center) {
-                when {
-                    failed -> Text(stringResource(R.string.chart_failed), Modifier.padding(horizontal = 20.dp))
-                    closes == null -> CircularProgressIndicator()
-                    closes.size > 1 -> {
-                        // shortcut: past prices use today's exchange rate, load a rate history if exact past values matter
-                        val desc = stringResource(R.string.chart_desc, show(closes.min()), show(closes.max()))
-                        PriceLine(closes, trendColor(change ?: 0.0), Modifier.fillMaxSize().semantics { contentDescription = desc }, fill = true)
+                Row(Modifier.padding(top = 2.dp, bottom = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    ChangePill(percent(change, locale), change, MaterialTheme.typography.labelLarge)
+                    Text(signedMoney(seen - base, currency, locale, seen), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    Text(at?.let { time(it.time, true) } ?: stringResource(period(shown)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
+                }
+                if (state.candles) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+                    val c = at ?: data?.last()
+                    listOf(R.string.price_open to c?.open, R.string.price_high to c?.high, R.string.price_low to c?.low, R.string.price_close to c?.close).forEach { (label, value) ->
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, autoSize = TextAutoSize.StepBased(7.sp, 11.sp))
+                            Text(value?.let(::show) ?: "–", style = MaterialTheme.typography.labelMedium, maxLines = 1, autoSize = TextAutoSize.StepBased(7.sp, 12.sp))
+                        }
                     }
                 }
-            }
-            if (closes != null && closes.size > 1) Text(
-                "↓ ${show(closes.min())}   ↑ ${show(closes.max())}", Modifier.padding(horizontal = 20.dp),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
-                Range.entries.forEach { FilterChip(range == it, { range = it }, { Text(stringResource(it.label)) }) }
+                Box(Modifier.fillMaxWidth().height(260.dp), Alignment.Center) {
+                    if (data != null) {
+                        val desc = stringResource(R.string.chart_desc, show(data.minOf { it.low }), show(data.maxOf { it.high }))
+                        PriceChart(
+                            data, state.candles, base, alerts.filter { !it.triggered }.mapNotNull { state.convert(it.target, it.currency, currency) },
+                            revealKey = shown to state.candles, time = { time(it, false) }, selected = selected.takeIf { at != null }, onSelect = { selected = it },
+                            modifier = Modifier.fillMaxSize().alpha(if (shown == range) 1f else 0.4f).semantics { contentDescription = desc },
+                        )
+                    } else if (failed || loaded?.first == range) Text(stringResource(R.string.chart_failed), textAlign = TextAlign.Center)
+                    else CircularProgressIndicator()
+                }
+                Segments(Range.entries.map { Option(it, stringResource(it.label)) }, range, Modifier.fillMaxWidth().padding(top = 16.dp), stretch = true) { range = it }
             }
 
-            SectionTitle(stringResource(R.string.alerts))
-            state.alerts.filter { it.symbol == a.symbol }.forEach { al ->
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    AppIcon(R.drawable.ic_bell, null, Modifier.size(20.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(if (al.above) R.string.rises_to else R.string.falls_to, money(al.target, al.currency, locale)))
-                        if (al.triggered) Text(stringResource(R.string.reached), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            val quote = chart?.second
+            if (quote != null) Panel(stringResource(R.string.price_range)) {
+                if (shown != Range.Year) RangeMeter(stringResource(period(shown)), own(minOf(a.price, quote.candles.minOf { it.low })), own(maxOf(a.price, quote.candles.maxOf { it.high })), price, ::show)
+                RangeMeter(stringResource(R.string.year_range), own(minOf(a.price, quote.yearLow ?: a.price)), own(maxOf(a.price, quote.yearHigh ?: a.price)), price, ::show)
+            }
+
+            Panel(stringResource(R.string.alerts), { TextButton({ dialog = "alert" }) { Text(stringResource(R.string.add_alert)) } }) {
+                alerts.forEach { al ->
+                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(if (al.above) R.string.rises_to else R.string.falls_to, money(al.target, al.currency, locale)))
+                            val now = state.price(a, al.currency)
+                            if (al.triggered) Text(stringResource(R.string.reached), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            else if (now != null) Subtitle(stringResource(R.string.to_target, percent((al.target / now - 1) * 100, locale, 1)))
+                        }
+                        IconButton({ Repo.removeAlert(al.id) }) { AppIcon(R.drawable.ic_delete, stringResource(R.string.delete), Modifier.size(20.dp)) }
                     }
-                    IconButton({ Repo.removeAlert(al.id) }) { AppIcon(R.drawable.ic_delete, stringResource(R.string.delete), Modifier.size(20.dp)) }
+                }
+                if (alerts.isNotEmpty()) NotificationsOff()
+                Text(stringResource(R.string.alert_info, "${state.backgroundMinutes} min"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            Panel(stringResource(R.string.wallet), { TextButton({ dialog = "qty" }) { Text(stringResource(if (a.qty > 0) R.string.edit_quantity else R.string.add_quantity)) } }) {
+                if (a.qty > 0) {
+                    Text("≈ " + show(price * a.qty), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Subtitle(quantity(a.qty, locale) + " " + ticker(a))
                 }
             }
-            TextButton({ dialog = "alert" }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.add_alert)) }
-            if (state.alerts.any { it.symbol == a.symbol }) NotificationsOff()
-            Text(stringResource(R.string.alert_info, "${state.backgroundMinutes} min"), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            SectionTitle(stringResource(R.string.wallet))
-            if (a.qty > 0) Text(quantity(a.qty, locale) + " " + ticker(a) + " ≈ " + show(a.price * a.qty), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodyLarge)
-            TextButton({ dialog = "qty" }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(if (a.qty > 0) R.string.edit_quantity else R.string.add_quantity)) }
         }
     }
 
@@ -509,6 +636,9 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
             val now = state.price(a)
             NumberDialog(
                 title = stringResource(R.string.add_alert), label = stringResource(R.string.target), suffix = state.display,
+                quick = if (now == null) emptyList() else listOf(-10, -5, 5, 10).map { p ->
+                    percent(p.toDouble(), locale, 0) to BigDecimal(now * (1 + p / 100.0)).round(MathContext(5)).stripTrailingZeros().toPlainString()
+                },
                 preview = { t ->
                     if (now == null || t <= 0 || t == now) null
                     else stringResource(if (t > now) R.string.rises_to else R.string.falls_to, money(t, state.display, locale))
@@ -530,7 +660,7 @@ private fun NotificationsOff() {
     var allowed by remember { mutableStateOf(canNotify(context)) }
     LifecycleResumeEffect(Unit) { allowed = canNotify(context); onPauseOrDispose {} }
     if (allowed) return
-    Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+    Surface(Modifier.fillMaxWidth().padding(vertical = 8.dp), RoundedCornerShape(16.dp), MaterialTheme.colorScheme.surfaceContainerHighest) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
             Text(stringResource(R.string.notif_off))
             TextButton({ context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(stringResource(R.string.turn_on)) }
@@ -539,27 +669,21 @@ private fun NotificationsOff() {
 }
 
 @Composable
-private fun Choice(title: String, options: List<Pair<Int, String>>, selected: Int, onSelect: (Int) -> Unit) {
-    Text(title, Modifier.padding(horizontal = 20.dp))
-    Row(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) -> FilterChip(selected == value, { onSelect(value) }, { Text(label) }) }
-    }
+private fun Choice(title: String, options: List<Option<Int>>, selected: Int, onSelect: (Int) -> Unit) {
+    Text(title, Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium)
+    Segments(options, selected, Modifier.fillMaxWidth().padding(bottom = 14.dp), stretch = true, onSelect)
 }
 
 @Composable
 private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
     Header(stringResource(R.string.settings), state)
-    NotificationsOff()
+    Box(Modifier.padding(horizontal = 12.dp)) { NotificationsOff() }
 
     var menu by remember { mutableStateOf(false) }
     val current = AppCompatDelegate.getApplicationLocales()[0]?.language
     val system = stringResource(R.string.system_language)
     fun nameOf(tag: String?) = tag?.let { Locale.forLanguageTag(it) }?.let { l -> l.getDisplayLanguage(l).replaceFirstChar { it.titlecase(l) } } ?: system
-    Box {
-        Column(Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(stringResource(R.string.language), fontWeight = FontWeight.SemiBold)
-            Text(nameOf(current), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Panel(stringResource(R.string.language), { TextButton({ menu = true }) { Text(nameOf(current)) }
         DropdownMenu(menu, { menu = false }) {
             listOf(null, "en", "sl", "hr", "de", "it", "es").forEach { tag ->
                 DropdownMenuItem({ Text(nameOf(tag)) }, {
@@ -568,16 +692,17 @@ private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().vert
                 })
             }
         }
+    }) {}
+
+    Panel(stringResource(R.string.refresh_title)) {
+        Choice(stringResource(R.string.refresh_app), listOf(Option(30, "30 s"), Option(60, "1 min"), Option(300, "5 min")), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
+        Choice(stringResource(R.string.refresh_background), listOf(Option(15, "15 min"), Option(30, "30 min"), Option(60, "60 min")), state.backgroundMinutes, Repo::setBackgroundMinutes)
+        Text(stringResource(R.string.refresh_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
-    SectionTitle(stringResource(R.string.refresh_title))
-    Choice(stringResource(R.string.refresh_app), listOf(30 to "30 s", 60 to "1 min", 300 to "5 min"), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
-    Choice(stringResource(R.string.refresh_background), listOf(15 to "15 min", 30 to "30 min", 60 to "60 min"), state.backgroundMinutes, Repo::setBackgroundMinutes)
-    Text(stringResource(R.string.refresh_info), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
     val links = LocalUriHandler.current
-    Card({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)) {
-        Row(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+    Surface({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+        Row(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             AppIcon(R.drawable.ic_coffee, null, Modifier.size(28.dp))
             Column {
                 Text("Buy me a coffee", fontWeight = FontWeight.Bold)
@@ -586,7 +711,8 @@ private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().vert
         }
     }
 
-    SectionTitle(stringResource(R.string.disclaimer_title))
-    Text(stringResource(R.string.disclaimer), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text("StocksWatch " + BuildConfig.VERSION_NAME, Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Panel(stringResource(R.string.disclaimer_title)) {
+        Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Text("StocksWatch " + BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 28.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

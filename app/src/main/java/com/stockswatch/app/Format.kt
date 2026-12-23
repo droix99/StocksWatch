@@ -5,13 +5,17 @@ import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
 
-fun money(amount: Double, currency: String, locale: Locale): String =
+/** [size] decides the number of decimals, for a small change of a large price. */
+fun money(amount: Double, currency: String, locale: Locale, size: Double = amount): String =
     NumberFormat.getCurrencyInstance(locale).apply {
         this.currency = Currency.getInstance(currency)
         val digits = when {
-            amount == 0.0 || abs(amount) >= 1 -> 2
-            abs(amount) >= 0.01 -> 4
+            size == 0.0 || abs(size) >= 1 -> 2
+            abs(size) >= 0.01 -> 4
             else -> 8
         }
         minimumFractionDigits = digits
@@ -19,13 +23,20 @@ fun money(amount: Double, currency: String, locale: Locale): String =
     }.format(amount)
 
 /** Always signed, so the direction never depends on color alone. */
-fun percent(pct: Double, locale: Locale): String {
-    val n = NumberFormat.getNumberInstance(locale).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
+fun percent(pct: Double, locale: Locale, digits: Int = 2): String {
+    val n = NumberFormat.getNumberInstance(locale).apply { minimumFractionDigits = digits; maximumFractionDigits = digits }
     return (if (pct < 0) "−" else "+") + n.format(abs(pct)) + " %"
 }
 
-fun signedMoney(amount: Double, currency: String, locale: Locale) =
-    (if (amount < 0) "−" else "+") + money(abs(amount), currency, locale)
+fun signedMoney(amount: Double, currency: String, locale: Locale, size: Double) =
+    (if (amount < 0) "−" else "+") + money(abs(amount), currency, locale, size)
+
+/** The distance between round axis values: 1, 2 or 5 times a power of ten, giving [count] lines or fewer. */
+fun tickStep(low: Double, high: Double, count: Int = 5): Double {
+    val raw = (high - low) / count
+    val power = 10.0.pow(floor(log10(raw)))
+    return power * listOf(1, 2, 5, 10).first { it * power >= raw * 0.9999 }
+}
 
 fun quantity(q: Double, locale: Locale): String =
     NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 8 }.format(q)

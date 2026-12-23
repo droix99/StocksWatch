@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,11 +63,11 @@ class RefreshAction : ActionCallback {
     }
 }
 
-private val ground = ColorProvider(Color.White, Color(0xFF17201C))
-private val ink = ColorProvider(Color(0xFF14201B), Color(0xFFE9F0EC))
-private val soft = ColorProvider(Color(0xFF5B6962), Color(0xFF9DACA4))
-private val gain = ColorProvider(Color(0xFF117A50), Color(0xFF5FD3A0))
-private val loss = ColorProvider(Color(0xFFC0392F), Color(0xFFFF8A80))
+private val ground = ColorProvider(Color.White, Color(0xFF131933))
+private val ink = ColorProvider(Color(0xFF121833), Color(0xFFECEFFA))
+private val soft = ColorProvider(Color(0xFF59617F), Color(0xFF9DA6C6))
+private val gain = ColorProvider(Color(0xFF0A7548), Color(0xFF4ADE9C))
+private val loss = ColorProvider(Color(0xFFC22B3C), Color(0xFFFF8088))
 
 private val narrow = DpSize(110.dp, 60.dp)
 private val wide = DpSize(230.dp, 60.dp)
@@ -115,7 +114,7 @@ class PricesWidget : GlanceAppWidget() {
                 if (LocalSize.current.width >= wide.width) Text(a.name, style = TextStyle(soft, 12.sp), maxLines = 1)
             }
             if (LocalSize.current.width >= wide.width && a.spark.size > 1) {
-                Image(ImageProvider(sparkBitmap(a.spark)), null, GlanceModifier.size(56.dp, 24.dp), colorFilter = ColorFilter.tint(tint))
+                Image(ImageProvider(sparkBitmap(a)), null, GlanceModifier.size(64.dp, 28.dp), colorFilter = ColorFilter.tint(tint))
                 Spacer(GlanceModifier.width(12.dp))
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -125,25 +124,29 @@ class PricesWidget : GlanceAppWidget() {
         }
     }
 
-    private fun sparkBitmap(values: List<Double>): Bitmap {
-        val w = 112f
-        val h = 48f
-        val low = values.min()
-        val span = (values.max() - low).takeIf { it > 0 } ?: 1.0
-        val path = Path()
-        values.forEachIndexed { i, v ->
-            val x = 3 + i * (w - 6) / (values.size - 1)
-            val y = 3 + (h - 6) * (1 - ((v - low) / span).toFloat())
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    /** The day's line with a soft area down (or up) to the price it started from. */
+    private fun sparkBitmap(a: Asset): Bitmap {
+        val w = 192f
+        val h = 84f
+        val low = minOf(a.spark.min(), a.before)
+        val span = (maxOf(a.spark.max(), a.before) - low).takeIf { it > 0 } ?: 1.0
+        fun y(v: Double) = 4 + (h - 8) * (1 - ((v - low) / span).toFloat())
+        val line = Path()
+        a.spark.forEachIndexed { i, v ->
+            val x = 4 + i * (w - 8) / (a.spark.size - 1)
+            if (i == 0) line.moveTo(x, y(v)) else line.lineTo(x, y(v))
         }
+        val area = Path(line).apply { lineTo(w - 4, y(a.before)); lineTo(4f, y(a.before)); close() }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 4f
+            strokeWidth = 5f
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
-            color = Color.Black.toArgb()
         }
-        return createBitmap(w.toInt(), h.toInt()).also { Canvas(it).drawPath(path, paint) }
+        return createBitmap(w.toInt(), h.toInt()).also {
+            val canvas = Canvas(it)
+            canvas.drawPath(area, paint.apply { alpha = 45 })
+            canvas.drawPath(line, paint.apply { alpha = 255; style = Paint.Style.STROKE })
+        }
     }
 }
 

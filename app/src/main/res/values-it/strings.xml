@@ -60,4 +60,14 @@
     <string name="refresh_app">Con l’app aperta</string>
     <string name="refresh_background">Widget e avvisi in background</string>
     <string name="refresh_info">Android consente almeno 15 minuti e può ritardare un controllo per risparmiare batteria. La freccia sul widget aggiorna subito.</string>
+    <string name="movers">Maggiori movimenti</string>
+    <string name="chart_line">Grafico a linee</string>
+    <string name="chart_candles">Grafico a candele</string>
+    <string name="price_open">Apertura</string>
+    <string name="price_high">Massimo</string>
+    <string name="price_low">Minimo</string>
+    <string name="price_close">Chiusura</string>
+    <string name="price_range">Intervallo di prezzo</string>
+    <string name="year_range">52 settimane</string>
+    <string name="to_target">%1$s all\'obiettivo</string>
 </resources>

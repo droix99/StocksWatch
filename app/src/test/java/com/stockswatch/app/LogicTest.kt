@@ -40,10 +40,10 @@ class LogicTest {
     }
 
     @Test fun dataFromVersion1GetsDefaultIntervals() {
-        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes)":\d+,?"""), "").replace(",}", "}")
+        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles)":\w+,?"""), "").replace(",}", "}")
         assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
         assertEquals(state, AppState.fromJson(old))
-        val changed = state.copy(appSeconds = 30, backgroundMinutes = 60)
+        val changed = state.copy(appSeconds = 30, backgroundMinutes = 60, candles = true)
         assertEquals(changed, AppState.fromJson(changed.toJson()))
     }
 
@@ -60,9 +60,39 @@ class LogicTest {
 
     @Test fun parsesChart() {
         val pence = parseChart(chart(""""currency":"GBp","regularMarketPrice":1200,"regularMarketTime":100,"chartPreviousClose":1000"""))
-        assertEquals(Quote("GBP", 12.0, 20.0, listOf(10.0, 12.0)), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
+        assertEquals(Quote("GBP", 12.0, 20.0, listOf(flat(0, 10.0), flat(100, 12.0))), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
         val cut = parseChart(chart(""""currency":"USD","regularMarketPrice":1200,"regularMarketTime":100,"regularMarketChangePercent":3.9,"chartPreviousClose":1"""), lastSeconds = 60)
-        assertEquals(Quote("USD", 1200.0, 3.9, listOf(1200.0)), cut)
+        assertEquals(Quote("USD", 1200.0, 3.9, listOf(flat(100, 1200.0))), cut)
+    }
+
+    private fun flat(time: Long, price: Double) = Candle(time, price, price, price, price)
+
+    @Test fun parsesCandlesInTheMainUnit() {
+        val q = parseChart("""{"chart":{"result":[{"meta":{"currency":"GBp","regularMarketPrice":1100,"fiftyTwoWeekLow":900,"fiftyTwoWeekHigh":1300},"timestamp":[5,6],
+            "indicators":{"quote":[{"open":[1000,null],"high":[1200,null],"low":[950,null],"close":[1100,null]}]}}]}}""")
+        assertEquals(listOf(Candle(5, 10.0, 12.0, 9.5, 11.0)), q.candles)
+        assertEquals(9.0 to 13.0, q.yearLow to q.yearHigh)
+    }
+
+    @Test fun mergesCandlesWithoutLosingTheExtremes() {
+        val day = List(288) { i -> Candle(36_120L + i * 300, i.toDouble(), i + 2.0, i - 2.0, i + 1.0) }
+        val merged = day.merged(300)
+        assertTrue(merged.size in 30..60)
+        assertEquals(day.first().open, merged.first().open, 0.0)
+        assertEquals(day.last().close, merged.last().close, 0.0)
+        assertEquals(day.maxOf { it.high }, merged.maxOf { it.high }, 0.0)
+        assertEquals(day.minOf { it.low }, merged.minOf { it.low }, 0.0)
+        assertEquals(day.take(50), day.take(50).merged(300))
+        val closing = day.take(50) + flat(99_999, 60.0)
+        assertEquals(day.take(50).endingAt(60.0), closing.merged(300))
+        assertEquals(listOf(flat(1, 5.0)), listOf(flat(1, 5.0), flat(2, 5.0)).merged(300))
+        assertEquals(290.0, day.endingAt(290.0).last().let { assertEquals(290.0, it.high, 0.0); it.close }, 0.0)
+    }
+
+    @Test fun axisStepsAreRound() {
+        assertEquals(1000.0, tickStep(46_000.0, 49_000.0), 1e-9)
+        assertEquals(0.5, tickStep(188.2, 190.0), 1e-9)
+        assertEquals(2e-6, tickStep(1e-6, 8e-6), 1e-12)
     }
 
     @Test fun parsesSearchAndDropsOtherTypes() {
@@ -79,6 +109,7 @@ class LogicTest {
     @Test fun formatsSmallAndNegativeAmounts() {
         assertEquals("$1,234.50", money(1234.5, "USD", Locale.US))
         assertEquals("$0.00001234", money(0.00001234, "USD", Locale.US))
+        assertEquals("+$0.89", signedMoney(0.8914, "USD", Locale.US, 342.0))
         assertEquals("−1.50 %", percent(-1.5, Locale.US))
         assertTrue(money(1234.5, "EUR", Locale.forLanguageTag("sl")).startsWith("1.234,50"))
         assertEquals("0.00000001", plain(1e-8))

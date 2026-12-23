@@ -61,4 +61,14 @@
     <string name="refresh_app">While the app is open</string>
     <string name="refresh_background">Widget and alerts in the background</string>
     <string name="refresh_info">Android allows 15 minutes at the shortest and can delay a check to save battery. The arrow on the widget refreshes at once.</string>
+    <string name="movers">Biggest moves</string>
+    <string name="chart_line">Line chart</string>
+    <string name="chart_candles">Candle chart</string>
+    <string name="price_open">Open</string>
+    <string name="price_high">High</string>
+    <string name="price_low">Low</string>
+    <string name="price_close">Close</string>
+    <string name="price_range">Price range</string>
+    <string name="year_range">52 weeks</string>
+    <string name="to_target">%1$s to target</string>
 </resources>
