@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -226,7 +228,7 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
         Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)) {
             Column(Modifier.padding(20.dp)) {
                 Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyMedium)
-                Text("≈ " + money(total, state.display, locale), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                Text("≈ " + money(total, state.display, locale), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 32.sp))
                 if (total > 0) Text(
                     signedMoney(change, state.display, locale) + "  (" + percent(change / state.totalBefore * 100, locale) + ")",
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
@@ -387,9 +389,9 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(show(a.price), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                    Text(show(a.price), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 36.sp))
                     Text(
-                        (change?.let { percent(it, locale) } ?: "") + "  " + stringResource(if (range == Range.Day && a.crypto) R.string.last_24h else range.label),
+                        (change?.let { percent(it, locale) + "  " } ?: "") + stringResource(if (range == Range.Day && a.crypto) R.string.last_24h else range.label),
                         color = trendColor(change ?: 0.0), fontWeight = FontWeight.Medium,
                     )
                 }
@@ -397,7 +399,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
             }
             Box(Modifier.fillMaxWidth().height(200.dp).padding(vertical = 16.dp), Alignment.Center) {
                 when {
-                    failed -> Text(stringResource(R.string.chart_failed))
+                    failed -> Text(stringResource(R.string.chart_failed), Modifier.padding(horizontal = 20.dp))
                     closes == null -> CircularProgressIndicator()
                     closes.size > 1 -> {
                         // shortcut: past prices use today's exchange rate, load a rate history if exact past values matter
