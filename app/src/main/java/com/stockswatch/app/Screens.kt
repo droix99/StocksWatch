@@ -704,6 +704,12 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
         }
     }) {}
 
+    val themes = listOf(Option(0, stringResource(R.string.theme_system)), Option(1, stringResource(R.string.theme_light)), Option(2, stringResource(R.string.theme_dark)))
+    Panel(stringResource(R.string.theme)) {
+        Choice(stringResource(R.string.theme_app), themes, state.appTheme, Repo::setAppTheme)
+        Choice("Widget", themes, state.widgetTheme) { t -> Repo.update { it.copy(widgetTheme = t) } }
+    }
+
     Panel(stringResource(R.string.refresh_title)) {
         Choice(stringResource(R.string.refresh_app), listOf(Option(30, "30 s"), Option(60, "1 min"), Option(300, "5 min")), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
         Choice(stringResource(R.string.refresh_background), listOf(Option(15, "15 min"), Option(30, "30 min"), Option(60, "60 min")), state.backgroundMinutes, Repo::setBackgroundMinutes)

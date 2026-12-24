@@ -71,4 +71,9 @@
     <string name="price_range">Preisspanne</string>
     <string name="year_range">52 Wochen</string>
     <string name="to_target">%1$s bis zum Ziel</string>
+    <string name="theme">Design</string>
+    <string name="theme_app">App</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
 </resources>

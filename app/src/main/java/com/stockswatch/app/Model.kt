@@ -41,6 +41,9 @@ data class AppState(
     val backgroundMinutes: Int = 15,
     /** The detail chart shows candles instead of a line. */
     val candles: Boolean = false,
+    /** 0 follows the phone, 1 is light, 2 is dark: the same numbers as UiModeManager.MODE_NIGHT_AUTO, NO and YES. */
+    val appTheme: Int = 0,
+    val widgetTheme: Int = 0,
 ) {
     /** Null when the exchange rate is not known yet. */
     fun convert(amount: Double, from: String, to: String = display): Double? {
@@ -72,6 +75,7 @@ data class AppState(
     fun toJson(): String = JSONObject()
         .put("display", display).put("updatedAt", updatedAt).put("disclaimerSeen", disclaimerSeen)
         .put("appSeconds", appSeconds).put("backgroundMinutes", backgroundMinutes).put("candles", candles)
+        .put("appTheme", appTheme).put("widgetTheme", widgetTheme)
         .put("usdRates", JSONObject(usdRates))
         .put("assets", JSONArray(assets.map {
             JSONObject().put("symbol", it.symbol).put("name", it.name).put("crypto", it.crypto)
@@ -107,6 +111,8 @@ data class AppState(
                 appSeconds = o.optInt("appSeconds", 60), // missing in data saved by 1.0
                 backgroundMinutes = o.optInt("backgroundMinutes", 15),
                 candles = o.optBoolean("candles"),
+                appTheme = o.optInt("appTheme"),
+                widgetTheme = o.optInt("widgetTheme"),
             )
         }
     }

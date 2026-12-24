@@ -71,4 +71,9 @@
     <string name="price_range">Intervallo di prezzo</string>
     <string name="year_range">52 settimane</string>
     <string name="to_target">%1$s all\'obiettivo</string>
+    <string name="theme">Tema</string>
+    <string name="theme_app">App</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
 </resources>

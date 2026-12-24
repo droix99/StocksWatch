@@ -5,8 +5,11 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -26,9 +29,16 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Repo.init(this)
+        applyTheme(this, Repo.state.value.appTheme)
         createChannel(this)
         schedulePrices(this, Repo.state.value.backgroundMinutes, ExistingPeriodicWorkPolicy.KEEP)
     }
+}
+
+fun applyTheme(context: Context, theme: Int) {
+    // Android 12+ also uses it for the launch screen, so a dark app does not open with a white flash.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(UiModeManager::class.java).setApplicationNightMode(theme)
+    else AppCompatDelegate.setDefaultNightMode(if (theme == 0) AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM else theme)
 }
 
 fun schedulePrices(context: Context, minutes: Int, policy: ExistingPeriodicWorkPolicy) {

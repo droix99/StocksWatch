@@ -63,11 +63,16 @@ class RefreshAction : ActionCallback {
     }
 }
 
-private val ground = ColorProvider(Color.White, Color(0xFF131933))
-private val ink = ColorProvider(Color(0xFF121833), Color(0xFFECEFFA))
-private val soft = ColorProvider(Color(0xFF59617F), Color(0xFF9DA6C6))
-private val gain = ColorProvider(Color(0xFF0A7548), Color(0xFF4ADE9C))
-private val loss = ColorProvider(Color(0xFFC22B3C), Color(0xFFFF8088))
+/** The widget colors for a theme setting; 0 leaves the choice between day and night to the launcher. */
+private class Palette(private val theme: Int) {
+    val ground = pick(Color.White, Color(0xFF131933))
+    val ink = pick(Color(0xFF121833), Color(0xFFECEFFA))
+    val soft = pick(Color(0xFF59617F), Color(0xFF9DA6C6))
+    val gain = pick(Color(0xFF0A7548), Color(0xFF4ADE9C))
+    val loss = pick(Color(0xFFC22B3C), Color(0xFFFF8088))
+
+    private fun pick(day: Color, night: Color) = ColorProvider(if (theme == 2) night else day, if (theme == 1) day else night)
+}
 
 private val narrow = DpSize(110.dp, 60.dp)
 private val wide = DpSize(230.dp, 60.dp)
@@ -85,40 +90,41 @@ class PricesWidget : GlanceAppWidget() {
     @Composable
     private fun Content(context: Context, state: AppState) {
         val open = Intent(context, MainActivity::class.java)
-        Column(GlanceModifier.fillMaxSize().appWidgetBackground().background(ground).cornerRadius(24.dp).padding(horizontal = 16.dp).clickable(actionStartActivity(open))) {
+        val colors = Palette(state.widgetTheme)
+        Column(GlanceModifier.fillMaxSize().appWidgetBackground().background(colors.ground).cornerRadius(24.dp).padding(horizontal = 16.dp).clickable(actionStartActivity(open))) {
             Row(GlanceModifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val time = if (state.updatedAt == 0L) "" else DateFormat.getTimeFormat(context).format(Date(state.updatedAt))
-                Text(time, GlanceModifier.defaultWeight(), TextStyle(soft, 12.sp))
+                Text(time, GlanceModifier.defaultWeight(), TextStyle(colors.soft, 12.sp))
                 Box(GlanceModifier.size(40.dp).clickable(actionRunCallback<RefreshAction>()), Alignment.CenterEnd) {
-                    Image(ImageProvider(R.drawable.ic_refresh), context.getString(R.string.refresh), GlanceModifier.size(20.dp), colorFilter = ColorFilter.tint(soft))
+                    Image(ImageProvider(R.drawable.ic_refresh), context.getString(R.string.refresh), GlanceModifier.size(20.dp), colorFilter = ColorFilter.tint(colors.soft))
                 }
             }
             if (state.assets.isEmpty()) {
-                Text(context.getString(R.string.widget_empty), style = TextStyle(ink, 14.sp))
+                Text(context.getString(R.string.widget_empty), style = TextStyle(colors.ink, 14.sp))
             } else {
                 LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight()) {
-                    items(state.assets, { it.symbol.hashCode().toLong() }) { AssetRow(context, state, it) }
+                    items(state.assets, { it.symbol.hashCode().toLong() }) { AssetRow(context, state, it, colors) }
                 }
             }
         }
     }
 
     @Composable
-    private fun AssetRow(context: Context, state: AppState, a: Asset) {
+    private fun AssetRow(context: Context, state: AppState, a: Asset, colors: Palette) {
         val locale = context.resources.configuration.locales[0]
         val open = Intent(context, MainActivity::class.java).setAction("open:${a.symbol}").putExtra(EXTRA_SYMBOL, a.symbol)
-        val tint = if (a.changePct < 0) loss else gain
+        val tint = if (a.changePct < 0) colors.loss else colors.gain
         Row(GlanceModifier.fillMaxWidth().padding(vertical = 6.dp).clickable(actionStartActivity(open)), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight()) {
-                Text(ticker(a), style = TextStyle(ink, 14.sp, FontWeight.Bold), maxLines = 1)
-                if (LocalSize.current.width >= wide.width) Text(a.name, style = TextStyle(soft, 12.sp), maxLines = 1)
+                Text(ticker(a), style = TextStyle(colors.ink, 14.sp, FontWeight.Bold), maxLines = 1)
+                if (LocalSize.current.width >= wide.width) Text(a.name, style = TextStyle(colors.soft, 12.sp), maxLines = 1)
             }
             if (LocalSize.current.width >= wide.width && a.spark.size > 1) {
                 Image(ImageProvider(sparkBitmap(a)), null, GlanceModifier.size(64.dp, 28.dp), colorFilter = ColorFilter.tint(tint))
                 Spacer(GlanceModifier.width(12.dp))
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(state.price(a)?.let { money(it, state.display, locale) } ?: "–", style = TextStyle(ink, 14.sp, FontWeight.Medium, textAlign = TextAlign.End), maxLines = 1)
+                Text(state.price(a)?.let { money(it, state.display, locale) } ?: "–", style = TextStyle(colors.ink, 14.sp, FontWeight.Medium, textAlign = TextAlign.End), maxLines = 1)
                 Text(percent(a.changePct, locale), style = TextStyle(tint, 12.sp, textAlign = TextAlign.End), maxLines = 1)
             }
         }

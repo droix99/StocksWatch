@@ -40,10 +40,10 @@ class LogicTest {
     }
 
     @Test fun dataFromVersion1GetsDefaultIntervals() {
-        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles)":\w+,?"""), "").replace(",}", "}")
+        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme)":\w+,?"""), "").replace(",}", "}")
         assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
         assertEquals(state, AppState.fromJson(old))
-        val changed = state.copy(appSeconds = 30, backgroundMinutes = 60, candles = true)
+        val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 30, backgroundMinutes = 60, candles = true)
         assertEquals(changed, AppState.fromJson(changed.toJson()))
     }
 

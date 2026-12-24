@@ -71,4 +71,9 @@
     <string name="price_range">Razpon cene</string>
     <string name="year_range">52 tednov</string>
     <string name="to_target">%1$s do cilja</string>
+    <string name="theme">Tema</string>
+    <string name="theme_app">Aplikacija</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Svetla</string>
+    <string name="theme_dark">Temna</string>
 </resources>

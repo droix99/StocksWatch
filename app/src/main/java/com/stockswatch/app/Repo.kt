@@ -75,6 +75,11 @@ object Repo {
         schedulePrices(app, minutes, ExistingPeriodicWorkPolicy.UPDATE)
     }
 
+    fun setAppTheme(theme: Int) {
+        update { it.copy(appTheme = theme) }
+        applyTheme(app, theme)
+    }
+
     fun addAlert(symbol: String, above: Boolean, target: Double) =
         update { it.copy(alerts = it.alerts + Alert(System.currentTimeMillis(), symbol, above, target, it.display)) }
 

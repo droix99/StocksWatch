@@ -72,4 +72,9 @@
     <string name="price_range">Price range</string>
     <string name="year_range">52 weeks</string>
     <string name="to_target">%1$s to target</string>
+    <string name="theme">Theme</string>
+    <string name="theme_app">App</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

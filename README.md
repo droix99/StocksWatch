@@ -1,6 +1,6 @@
 # StocksWatch
 
-Preprosta Android aplikacija (8.0+) za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf, widget, cenovni alarmi, denarnica, preklop USD/EUR, šest jezikov (en, sl, hr, de, it, es).
+Preprosta Android aplikacija (8.0+) za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf, widget, cenovni alarmi, denarnica, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
 
 ## Gradnja
 
