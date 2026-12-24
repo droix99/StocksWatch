@@ -6,57 +6,58 @@ struct SettingsScreen: View {
     @State private var open = false
 
     var body: some View {
-        ScrollViewReader { page in
-            ScrollView {
-                VStack(spacing: 12) {
-                    HStack {
-                        Text(t("settings")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        CurrencySwitch()
-                    }
-                    .padding(8)
-                    NotificationsOff()
-                    // iOS keeps the language of each app in its own settings.
-                    Panel(title: t("language"), action: { Link(language, destination: URL(string: UIApplication.openSettingsURLString)!) }) {}
-                    Panel(title: t("theme")) {
-                        choice(t("theme_app"), themes, repo.state.appTheme) { v in repo.update { $0.appTheme = v } }
-                        choice("Widget", themes, repo.state.widgetTheme) { v in repo.update { $0.widgetTheme = v } }
-                        if !Store.isShared { Text(t("widget_no_group")).note() }
-                    }
-                    Panel(title: t("refresh_title")) {
-                        choice(t("refresh_app"), [(30, "30 s"), (60, "1 min"), (300, "5 min")], repo.state.appSeconds) { v in repo.update { $0.appSeconds = v } }
-                        Text(t("refresh_info")).note()
-                    }
-                    DataPanel()
-                    Link(destination: URL(string: "https://buymeacoffee.com/zgr0sf6qzi")!) {
-                        HStack(spacing: 16) {
-                            Image(systemName: "cup.and.saucer.fill").font(.title2)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Buy me a coffee").fontWeight(.bold)
-                                Text(t("coffee_text")).font(.subheadline).multilineTextAlignment(.leading)
+        VStack(spacing: 0) {
+            Header(title: t("settings"))
+            ScrollViewReader { page in
+                ScrollView {
+                    VStack(spacing: 12) {
+                        NotificationsOff()
+                        // iOS keeps the language of each app in its own settings.
+                        Panel(title: t("language"), action: { Link(language, destination: URL(string: UIApplication.openSettingsURLString)!) }) {}
+                        Panel(title: t("theme")) {
+                            choice(t("theme_app"), themes, repo.state.appTheme) { v in repo.update { $0.appTheme = v } }
+                            choice("Widget", themes, repo.state.widgetTheme) { v in repo.update { $0.widgetTheme = v } }
+                            if !Store.isShared { Text(t("widget_no_group")).note() }
+                        }
+                        Panel(title: t("refresh_title")) {
+                            choice(t("refresh_app"), [(30, "30 s"), (60, "1 min"), (300, "5 min")], repo.state.appSeconds) { v in repo.update { $0.appSeconds = v } }
+                            Text(t("refresh_info")).note()
+                        }
+                        DataPanel()
+                        Link(destination: URL(string: "https://buymeacoffee.com/zgr0sf6qzi")!) {
+                            HStack(spacing: 16) {
+                                Image(systemName: "cup.and.saucer.fill").font(.title2)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Buy me a coffee").fontWeight(.bold)
+                                    Text(t("coffee_text")).font(.subheadline).multilineTextAlignment(.leading)
+                                }
+                                Spacer(minLength: 0)
                             }
-                            Spacer(minLength: 0)
+                            .foregroundStyle(Look.accent).padding(16).background(Look.fill, in: .rect(cornerRadius: 20))
                         }
-                        .foregroundStyle(Look.accent).padding(16).background(Look.fill, in: .rect(cornerRadius: 20))
-                    }
-                    DisclosureGroup(isExpanded: $open) {
-                        Text(t("disclaimer")).note().frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
-                    } label: { Text(t("disclaimer_title")).font(.headline).foregroundStyle(Look.text) }
-                        .padding(16).background(Look.panel, in: .rect(cornerRadius: 20))
-                    HStack(spacing: 4) {
-                        Text("StocksWatch " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
-                        Spacer()
-                        Text(t("author"))
-                        Link(destination: URL(string: "https://www.linkedin.com/in/matejbudja")!) {
-                            Text("M. Budja").fontWeight(.semibold).underline().foregroundStyle(Look.accent).frame(minHeight: 44)
+                        DisclosureGroup(isExpanded: $open) {
+                            Text(t("disclaimer")).note().frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+                        } label: { Text(t("disclaimer_title")).font(.headline).foregroundStyle(Look.text) }
+                            .padding(16).background(Look.panel, in: .rect(cornerRadius: 20))
+                        HStack(spacing: 4) {
+                            Text("StocksWatch " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
+                            Spacer()
+                            Text(t("author"))
+                            Link(destination: URL(string: "https://www.linkedin.com/in/matejbudja")!) {
+                                Text("M. Budja").fontWeight(.semibold).underline().foregroundStyle(Look.accent).frame(minHeight: 44)
+                            }
                         }
+                        .note().padding(.horizontal, 16).id("end")
                     }
-                    .note().padding(.horizontal, 16).id("end")
+                    .padding(.horizontal, 12).padding(.bottom, 16)
                 }
-                .padding(.horizontal, 12).padding(.bottom, 16)
+                // The drawer opens below the edge of the screen, so the page follows it down.
+                .task(id: open) {
+                    if !open { return }
+                    try? await Task.sleep(for: .milliseconds(350)) // until it is open, the end is still in its old place
+                    withAnimation { page.scrollTo("end", anchor: .bottom) }
+                }
             }
-            // The drawer opens below the edge of the screen, so the page follows it down.
-            .onChange(of: open) { if open { withAnimation { page.scrollTo("end", anchor: .bottom) } } }
         }
         .foregroundStyle(Look.text)
         .background(Look.page)

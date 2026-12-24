@@ -1,6 +1,6 @@
 import SwiftUI
 
-private struct Header: View {
+struct Header: View {
     let title: String
 
     var body: some View {
@@ -75,8 +75,8 @@ private struct AssetList<Content: View>: View {
 }
 
 private extension View {
-    /// A list section without the panel around it.
-    func bare() -> some View { listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)) }
+    /// A list section without the panel around it. The list still cuts its round corners, so the text stays away from them.
+    func bare() -> some View { listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)) }
 }
 
 private struct AssetRow<Left: View, Middle: View>: View {

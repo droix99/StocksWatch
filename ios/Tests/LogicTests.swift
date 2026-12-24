@@ -155,7 +155,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(money(0.00001234, "USD", locale: us), "$0.00001234")
         XCTAssertEqual(signedMoney(0.8914, "USD", size: 342, locale: us), "+$0.89")
         XCTAssertEqual(percent(-1.5, locale: us), "−1.50 %")
-        XCTAssertTrue(money(1234.5, "EUR", locale: Locale(identifier: "sl_SI")).hasPrefix("1.234,50"))
+        XCTAssertTrue(money(12_345.5, "EUR", locale: Locale(identifier: "sl_SI")).hasPrefix("12.345,50")) // iOS groups Slovenian numbers from five digits on
         XCTAssertEqual(plain(1e-8), "0.00000001")
         XCTAssertEqual(plain(47_757.39 * 1.05, significant: 5), "50145")
     }
