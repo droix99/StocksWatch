@@ -4,6 +4,10 @@
 
 Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf, widget, alarmi ob ciljni ceni ali dnevnem premiku, denarnica z dobičkom, izvoz in uvoz podatkov, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
 
+**[Prenesi zadnjo različico](https://github.com/droix99/StocksWatch/releases/latest)**: APK za Android, IPA za iPhone.
+
+V denarnici oko skrije zneske in pusti odstotke. Deliš lahko denarnico, samo v odstotkih, ali aplikacijo.
+
 | Mapa | Vsebina |
 |---|---|
 | `android/` | aplikacija za Android 8.0 ali novejši, vir besedil in prevodov za obe |
@@ -16,7 +20,7 @@ Set-Location android
 .\gradlew.bat testDebugUnitTest assembleRelease lintDebug
 ```
 
-APK: `android\app\build\outputs\apk\release\app-release.apk`. Pot do SDK bere iz `ANDROID_HOME`.
+APK: `android\app\build\outputs\apk\release\app-release.apk`. Podpisan je s ključem iz mape `keys` ob repozitoriju (`signing.properties` s `storeFile`, `keyAlias` in `password`). Brez ključa je izdaja nepodpisana in je ni mogoče namestiti. Pot do SDK bere iz `ANDROID_HOME`.
 
 ### Kje je kaj
 
@@ -50,11 +54,17 @@ Namestitev iz Windows, na primer s Sideloadly:
 3. Z brezplačnim računom aplikacija deluje 7 dni. Podaljšaš jo z novo namestitvijo čez obstoječo, z istim računom. Stare ne odstranjuj, sicer izgubiš podatke.
 4. Razširitve (App Extensions) pusti vklopljene, sicer ni widgeta. Widget potrebuje še App Groups. Če jih orodje ne podpiše, aplikacija deluje, v nastavitvah pa piše, da widget seznama ne vidi.
 
-## Pred objavo
+## Izdaja
 
-1. V `android/app/build.gradle.kts` zamenjaj razhroščevalni podpis s svojim ključem. Oznake `applicationId` po objavi ni več mogoče spremeniti.
-2. Yahoo Finance je neuradni vir brez ključa in jamstva. Za javno ali komercialno objavo preveri pogoje ali uporabi licenčni vir (zamenja se samo `Yahoo.kt`).
-3. Za Google Play preveri pravila o zunanjih povezavah za donacije.
+1. Zvišaj različico v `android/app/build.gradle.kts` in `ios/project.yml` ter počakaj, da GitHub zgradi IPA.
+2. Podpisani APK pošlji kot `StocksWatch.apk` na vejo `output-apk`.
+3. Pošlji oznako, na primer `v1.6`. `.github/workflows/release.yml` obe datoteki objavi kot izdajo.
+
+Ključa ne smeš izgubiti: brez njega nove različice ni mogoče namestiti čez staro. Tudi `applicationId` mora ostati enak.
+
+- **Vir cen:** Yahoo Finance je neuradni vir, njegovi pogoji pa za samodejni dostop zahtevajo dovoljenje. Aplikacija za javnost naj uporablja licenčni vir. Zamenjata se samo `Yahoo.kt` in `Yahoo.swift`.
+- **Trgovini z aplikacijami:** Apple zahteva, da gredo napitnine razvijalcu prek nakupa v aplikaciji, zato je treba pred objavo v App Store odstraniti povezavo za kavo. Google Play jo dovoli le, če gre prejemniku celoten znesek in uporabnik z njo ničesar ne odklene. Za prenos z GitHuba ti pravili ne veljata.
+- **Preverjanje razvijalcev za Android:** Google načrtuje, da bo od leta 2027 povsod zahteval preverjanje razvijalcev, tudi za aplikacije zunaj Google Play.
 
 ## Znane omejitve
 

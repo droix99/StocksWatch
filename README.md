@@ -4,13 +4,16 @@
 
 A simple, clean app for following stocks and crypto on Android and iPhone. No account and no ads. Your list and wallet stay on your phone.
 
+**[Download the latest version](https://github.com/droix99/StocksWatch/releases/latest)**: the APK for Android, the IPA for iPhone.
+
 ## What it does
 
 - **Watchlist** of stocks, ETFs and crypto, with small charts and an order you set by dragging
 - **Line and candle charts** for a day, week, month and year
 - **Home screen widget** with prices, changes and small charts
 - **Alerts** at a target price or at a daily move in percent
-- **My wallet**: the approximate value of what you own and, if you enter a buy price, your gain
+- **My wallet**: the approximate value of what you own and, if you enter a buy price, your gain. The eye hides the amounts and leaves the percentages
+- **Sharing** of the wallet, in percentages only, or of the app
 - **USD or EUR**, switched with one tap
 - **Light and dark theme**, set separately for the app and the widget
 - **Export and import** of all your data. The file has the same format on Android and iPhone
@@ -32,7 +35,7 @@ Set-Location android
 .\gradlew.bat testDebugUnitTest assembleRelease lintDebug
 ```
 
-The APK is in `android\app\build\outputs\apk\release\app-release.apk`. The build finds the Android SDK through `ANDROID_HOME`.
+The APK is in `android\app\build\outputs\apk\release\app-release.apk`. It is signed with the key in the folder `keys` beside the repository (`signing.properties` with `storeFile`, `keyAlias` and `password`). Without that key the release is unsigned and cannot be installed. The build finds the Android SDK through `ANDROID_HOME`.
 
 The code is in `android/app/src/main/java/com/stockswatch/app/`:
 
@@ -66,11 +69,17 @@ To install it from Windows, for example with Sideloadly:
 - Past prices on a chart are converted at today's exchange rate.
 - The daily change of the wallet does not include changes in exchange rates.
 
-## Before a public release
+## Release
 
-1. Replace the debug signature in `android/app/build.gradle.kts` with your own key. The `applicationId` cannot be changed after publishing.
-2. Yahoo Finance is an unofficial source, without a key or guarantee. Check its terms or use a licensed source. Only `Yahoo.kt` and `Yahoo.swift` would change.
-3. Check the rules of the app stores on links for donations.
+1. Raise the version in `android/app/build.gradle.kts` and `ios/project.yml`, and wait until GitHub has built the IPA.
+2. Push the signed APK as `StocksWatch.apk` to the branch `output-apk`.
+3. Push a tag such as `v1.6`. `.github/workflows/release.yml` puts both files into a release.
+
+Never lose the key: without it nobody can install a new version over the old one. The `applicationId` has to stay too.
+
+- **Price source:** Yahoo Finance is an unofficial source, and its terms ask for permission for automated access. An app for the public should use a licensed source. Only `Yahoo.kt` and `Yahoo.swift` would change.
+- **App stores:** Apple wants tips for the developer to go through in-app purchase, so the coffee link has to go before the App Store. Google Play allows it only if the whole amount goes to the receiver and nothing is unlocked. Neither rule covers downloads from GitHub.
+- **Android developer verification:** from 2027 Google plans to ask developers everywhere to verify themselves, also for apps from outside Google Play.
 
 ## Author
 

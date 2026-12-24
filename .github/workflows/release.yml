@@ -1,0 +1,29 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: Release with both files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Each file comes from a branch whose last commit names the source it was built from. That has to match the tag.
+          same() {
+            built=$(git log -1 --format=%s "origin/$1" | grep -oE '[0-9a-f]{40}')
+            git diff --exit-code --stat "$built" "$GITHUB_SHA" -- "${@:2}"
+          }
+          same output-ipa ios android/app/src/main/res
+          same output-apk android
+          git show origin/output-ipa:summary.txt | grep -q 'BUILD SUCCEEDED'
+          mkdir out
+          git show origin/output-ipa:StocksWatch-iOS.ipa > "out/StocksWatch-${GITHUB_REF_NAME#v}.ipa"
+          git show origin/output-apk:StocksWatch.apk > "out/StocksWatch-${GITHUB_REF_NAME#v}.apk"
+          gh release create "$GITHUB_REF_NAME" out/* --title "StocksWatch ${GITHUB_REF_NAME#v}" --notes-file .github/release.md
