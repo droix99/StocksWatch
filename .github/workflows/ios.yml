@@ -1,0 +1,64 @@
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    paths: [ios/**, android/app/src/main/res/values*/**, .github/workflows/ios.yml]
+concurrency:
+  group: ios
+  cancel-in-progress: true
+permissions:
+  contents: write # for the branches with the results
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ipa, tests]
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v5
+      - name: Project
+        run: |
+          mkdir -p out
+          python3 strings.py
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
+          xcodegen generate
+      - name: IPA without a signature
+        if: matrix.part == 'ipa'
+        run: |
+          xcodebuild -project StocksWatch.xcodeproj -scheme StocksWatch -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build > out/device.log 2>&1
+          mkdir -p Payload
+          cp -R build/device/Build/Products/Release-iphoneos/StocksWatch.app Payload/
+          # The tool that installs the app reads the needed rights from this temporary signature and puts its own in place.
+          codesign -f -s - --entitlements Generated/Widget.entitlements Payload/StocksWatch.app/PlugIns/StocksWatchWidget.appex
+          codesign -f -s - --entitlements Generated/App.entitlements Payload/StocksWatch.app
+          codesign -d --entitlements - Payload/StocksWatch.app
+          zip -qry out/StocksWatch-iOS.ipa Payload
+      - name: Tests
+        if: matrix.part == 'tests'
+        run: |
+          xcodebuild -project StocksWatch.xcodeproj -scheme StocksWatch -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath build/test -resultBundlePath build/result.xcresult -parallel-testing-enabled NO test > out/test.log 2>&1
+      - name: Results
+        if: always()
+        env:
+          BRANCH: output-${{ matrix.part }}
+        run: |
+          grep -hE "error:|Test Case .*(passed|failed|skipped)|\*\* " out/*.log | sort -u | tee out/summary.txt | head -80 || true
+          if [ -d build/result.xcresult ]; then xcrun xcresulttool export attachments --path build/result.xcresult --output-path out/pictures || true; fi
+          # Kept on branches of their own, output-ipa and output-tests, where git is enough to get them.
+          git fetch -q origin $BRANCH:refs/remotes/origin/$BRANCH && git worktree add -q ../results origin/$BRANCH || git worktree add -q --orphan -b results ../results
+          cd ../results
+          git rm -rqf --ignore-unmatch .
+          cp -R ../ios/out/. .
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Results for $GITHUB_SHA"
+          git push -q origin HEAD:refs/heads/$BRANCH

@@ -1,0 +1,47 @@
+#if DEBUG
+import Foundation
+
+/// Made-up prices in the form of the real source, so that the tests of the screens do not depend on the network.
+enum Sample {
+    private static let start = ["BTC-USD": 47_500.0, "ETH-USD": 2_450, "AAPL": 342, "SAP.DE": 214, "EURUSD=X": 1.17]
+
+    static func reply(_ path: String) -> Data {
+        let url = URLComponents(string: path)!
+        func query(_ name: String) -> String { url.queryItems?.first { $0.name == name }?.value ?? "" }
+        if url.path.contains("search") {
+            return json(["quotes": [["symbol": "AAPL", "quoteType": "EQUITY", "longname": "Apple Inc.", "exchDisp": "NASDAQ"], ["symbol": "SAP.DE", "quoteType": "EQUITY", "longname": "SAP SE", "exchDisp": "XETRA"]]])
+        }
+        let symbol = url.path.split(separator: "/").last.map(String.init) ?? ""
+        let day = 86_400
+        let span = ["1d": day, "2d": 2 * day, "5d": 5 * day, "1mo": 30 * day, "1y": 365 * day][query("range")] ?? day
+        let step = ["5m": 300, "15m": 900, "30m": 1800, "1d": day, "1wk": 7 * day][query("interval")] ?? 300
+        let seed = Double(symbol.unicodeScalars.reduce(0) { $0 + Int($1.value) })
+        func price(_ time: Int) -> Double {
+            let t = Double(time)
+            let slow: Double = 0.1 * sin(t / 5_000_000 + seed)
+            let middle: Double = 0.02 * sin(t / 15_000 + seed)
+            let fast: Double = 0.006 * sin(t / 1_900 + seed)
+            return (start[symbol] ?? 100) * (1 + slow + middle + fast)
+        }
+        let now = Int(Date.now.timeIntervalSince1970) / 300 * 300
+        let times = Array(stride(from: now - span, through: now, by: step))
+        let closes = times.map(price)
+        let opens = times.map { price($0 - step) }
+        let wide = closes.indices.map { abs(closes[$0] - opens[$0]) * 0.4 }
+        return json(["chart": ["result": [[
+            "meta": [
+                "currency": symbol.hasSuffix(".DE") ? "EUR" : "USD", "regularMarketPrice": price(now), "regularMarketTime": now, "gmtoffset": 0,
+                "chartPreviousClose": price(now - day), "regularMarketChangePercent": (price(now) / price(now - day) - 1) * 100,
+                "fiftyTwoWeekLow": price(now) * 0.8, "fiftyTwoWeekHigh": price(now) * 1.15,
+            ] as [String: Any],
+            "timestamp": times,
+            "indicators": ["quote": [[
+                "open": opens, "close": closes,
+                "high": closes.indices.map { max(closes[$0], opens[$0]) + wide[$0] }, "low": closes.indices.map { min(closes[$0], opens[$0]) - wide[$0] },
+            ]]],
+        ] as [String: Any]]]])
+    }
+
+    private static func json(_ value: [String: Any]) -> Data { try! JSONSerialization.data(withJSONObject: value) }
+}
+#endif
