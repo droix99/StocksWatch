@@ -93,4 +93,6 @@ Never lose the key: without it nobody can install a new version over the old one
 
 ## Author
 
-[M. Budja](https://www.linkedin.com/in/matejbudja). If you like the app, you can [buy me a coffee](https://buymeacoffee.com/zgr0sf6qzi).
+[M. Budja](https://www.linkedin.com/in/matejbudja).
+
+[![Buy me a coffee](docs/coffee.svg)](https://buymeacoffee.com/zgr0sf6qzi)

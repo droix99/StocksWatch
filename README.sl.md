@@ -81,3 +81,9 @@ Ključa ne smeš izgubiti: brez njega nove različice ni mogoče namestiti čez 
 - Če Yahoo zapre dostop, se cene delnic pri vseh ustavijo do nove različice. Aplikacija tedaj pokaže zadnje znane cene z uro.
 - Pretekle vrednosti na grafu so v izbrano valuto preračunane po današnjem tečaju.
 - Dnevna sprememba denarnice ne upošteva spremembe menjalnega tečaja.
+
+## Avtor
+
+[M. Budja](https://www.linkedin.com/in/matejbudja)
+
+[![Buy me a coffee](docs/coffee.svg)](https://buymeacoffee.com/zgr0sf6qzi)
