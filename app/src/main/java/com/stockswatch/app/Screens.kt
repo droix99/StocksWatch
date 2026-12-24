@@ -8,6 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -25,6 +28,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -72,6 +76,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -83,12 +88,16 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -108,6 +117,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 const val COFFEE_URL = "https://buymeacoffee.com/zgr0sf6qzi"
+const val AUTHOR_URL = "https://www.linkedin.com/in/matejbudja"
 
 private val popular = listOf(
     Hit("BTC-USD", "Bitcoin", true, ""), Hit("ETH-USD", "Ethereum", true, ""), Hit("SOL-USD", "Solana", true, ""),
@@ -675,7 +685,7 @@ private fun Choice(title: String, options: List<Option<Int>>, selected: Int, onS
 }
 
 @Composable
-private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScrollState()) = Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 24.dp)) {
     Header(stringResource(R.string.settings), state)
     Box(Modifier.padding(horizontal = 12.dp)) { NotificationsOff() }
 
@@ -711,8 +721,34 @@ private fun SettingsScreen(state: AppState) = Column(Modifier.fillMaxSize().vert
         }
     }
 
-    Panel(stringResource(R.string.disclaimer_title)) {
-        Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    var open by remember { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f)
+    // The drawer opens below the edge of the screen, so the page follows it down.
+    LaunchedEffect(scroll.maxValue) { if (open) scroll.scrollTo(scroll.maxValue) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), RoundedCornerShape(20.dp), MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column {
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }
+                    .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.disclaimer_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                AppIcon(R.drawable.ic_expand, null, Modifier.rotate(turn))
+            }
+            AnimatedVisibility(open) {
+                Text(stringResource(R.string.disclaimer), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
-    Text("StocksWatch " + BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 28.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        val small = MaterialTheme.typography.bodySmall
+        val soft = MaterialTheme.colorScheme.onSurfaceVariant
+        Text("StocksWatch " + BuildConfig.VERSION_NAME, Modifier.padding(start = 8.dp).weight(1f), soft, style = small)
+        Text(stringResource(R.string.author), color = soft, style = small)
+        Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { links.openUri(AUTHOR_URL) }.heightIn(min = 48.dp).padding(start = 4.dp, end = 8.dp), Alignment.Center) {
+            Text("M. Budja", color = MaterialTheme.colorScheme.primary, style = small, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)
+        }
+    }
 }

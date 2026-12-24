@@ -48,6 +48,7 @@
     <string name="language">Jezik</string>
     <string name="system_language">Kot na telefonu</string>
     <string name="coffee_text">Če ti je aplikacija všeč, lahko podpreš njen razvoj.</string>
+    <string name="author">Avtor:</string>
     <string name="understood">Razumem</string>
     <string name="disclaimer_title">Omejitev odgovornosti</string>
     <string name="disclaimer">StocksWatch je zgolj informativne narave in ni finančni, naložbeni ali davčni nasvet. Cene so iz vira Yahoo Finance in so lahko zakasnjene ali napačne. Alarmi lahko zamujajo ali odpovedo. Pred vsako odločitvijo preveri cene pri svoji banki ali posredniku. Aplikacijo uporabljaš na lastno odgovornost.\n\nSeznam, alarmi in količine v denarnici ostanejo na tem telefonu in v njegovi varnostni kopiji Android. Viru cen se pošljejo samo tvoja iskanja in oznake, ki jim slediš.</string>

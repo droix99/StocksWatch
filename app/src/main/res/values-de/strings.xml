@@ -48,6 +48,7 @@
     <string name="language">Sprache</string>
     <string name="system_language">Wie auf dem Handy</string>
     <string name="coffee_text">Wenn dir die App gefällt, kannst du ihre Entwicklung unterstützen.</string>
+    <string name="author">Autor:</string>
     <string name="understood">Verstanden</string>
     <string name="disclaimer_title">Haftungsausschluss</string>
     <string name="disclaimer">StocksWatch dient nur der Information und ist keine Finanz-, Anlage- oder Steuerberatung. Kurse stammen von Yahoo Finance und können verzögert oder falsch sein. Alarme können verspätet kommen oder ausfallen. Prüfe Kurse vor jeder Entscheidung bei deiner Bank oder deinem Broker. Die Nutzung erfolgt auf eigene Gefahr.\n\nListe, Alarme und Wallet-Mengen bleiben auf diesem Handy und in seinem Android-Backup. An die Kursquelle gehen nur deine Suchanfragen und die Symbole, die du verfolgst.</string>

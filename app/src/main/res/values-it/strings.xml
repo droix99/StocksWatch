@@ -48,6 +48,7 @@
     <string name="language">Lingua</string>
     <string name="system_language">Come il telefono</string>
     <string name="coffee_text">Se l’app ti piace, puoi sostenerne lo sviluppo.</string>
+    <string name="author">Autore:</string>
     <string name="understood">Ho capito</string>
     <string name="disclaimer_title">Avvertenza</string>
     <string name="disclaimer">StocksWatch ha solo scopo informativo e non costituisce consulenza finanziaria, d’investimento o fiscale. I prezzi provengono da Yahoo Finance e possono essere in ritardo o errati. Gli avvisi possono tardare o non arrivare. Verifica i prezzi presso la tua banca o il tuo broker prima di ogni decisione. Usi l’app a tuo rischio.\n\nLista, avvisi e quantità del wallet restano su questo telefono e nel suo backup Android. Alla fonte dei prezzi vengono inviati solo le tue ricerche e i simboli che segui.</string>

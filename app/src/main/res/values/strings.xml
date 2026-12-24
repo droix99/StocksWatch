@@ -49,6 +49,7 @@
     <string name="language">Language</string>
     <string name="system_language">Same as phone</string>
     <string name="coffee_text">If you like the app, you can support its development.</string>
+    <string name="author">Author:</string>
     <string name="understood">I understand</string>
     <string name="disclaimer_title">Disclaimer</string>
     <string name="disclaimer">StocksWatch is for information only and is not financial, investment or tax advice. Prices come from Yahoo Finance and can be delayed or wrong. Alerts can be late or fail. Check prices with your bank or broker before any decision. You use the app at your own risk.\n\nYour list, alerts and wallet amounts stay on this phone and in its Android backup. Only your searches and the symbols you follow are sent to the price source.</string>
