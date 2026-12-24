@@ -857,8 +857,9 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
     val links = LocalUriHandler.current
     Panel(stringResource(R.string.sources)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ links.openUri(Yahoo.HOME) }, Modifier.weight(1f)) { Text(Yahoo.NAME, maxLines = 1) }
-            FilledTonalButton({ links.openUri("https://www.binance.com/") }, Modifier.weight(1f)) { Text(Binance.NAME, maxLines = 1) }
+            for ((name, home) in listOf(Yahoo.NAME to Yahoo.HOME, Binance.NAME to "https://www.binance.com/")) {
+                FilledTonalButton({ links.openUri(home) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(name, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 14.sp)) }
+            }
         }
         Text(stringResource(R.string.sources_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -6,6 +6,8 @@ Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim 
 
 **[Prenesi zadnjo različico](https://github.com/droix99/StocksWatch/releases/latest)**: APK za Android, IPA za iPhone.
 
+Cene delnic, tečaji in iskanje so iz vira [Yahoo Finance](https://finance.yahoo.com/), večina cen kriptovalut pa z [Binance](https://www.binance.com/). Aplikacija ob ceni navede vir. StocksWatch z njima ni povezan. Na strani sredstva je povezava do novic na Yahoo Finance.
+
 V denarnici oko skrije zneske in pusti odstotke. Deliš lahko denarnico, samo v odstotkih, ali aplikacijo.
 
 | Mapa | Vsebina |
@@ -29,7 +31,8 @@ V `android/app/src/main/java/com/stockswatch/app/`:
 | Datoteka | Vsebina |
 |---|---|
 | `Model.kt` | stanje, pretvorba valut, pogoj za alarm, shranjevanje v JSON |
-| `Yahoo.kt` | cene in iskanje |
+| `Prices.kt` | izbira vira in Binance |
+| `Yahoo.kt` | Yahoo Finance: cene, iskanje in povezave do novic |
 | `Repo.kt` | edini vir resnice, osveževanje |
 | `App.kt` | preverjanje v ozadju (15, 30 ali 60 min) in obvestila |
 | `PricesWidget.kt` | widget |
@@ -58,11 +61,11 @@ Namestitev iz Windows, na primer s Sideloadly:
 
 1. Zvišaj različico v `android/app/build.gradle.kts` in `ios/project.yml` ter počakaj, da GitHub zgradi IPA.
 2. Podpisani APK pošlji kot `StocksWatch.apk` na vejo `output-apk`.
-3. Pošlji oznako, na primer `v1.6`. `.github/workflows/release.yml` obe datoteki objavi kot izdajo.
+3. Dopolni `.github/release.md` in pošlji oznako, na primer `v1.7`. `.github/workflows/release.yml` obe datoteki objavi kot izdajo. Aplikacija enkrat na dan preveri zadnjo izdajo in jo ponudi, kar deluje le, ko je repozitorij javen.
 
 Ključa ne smeš izgubiti: brez njega nove različice ni mogoče namestiti čez staro. Tudi `applicationId` mora ostati enak.
 
-- **Vir cen:** Yahoo Finance je neuradni vir, njegovi pogoji pa za samodejni dostop zahtevajo dovoljenje. Aplikacija za javnost naj uporablja licenčni vir. Zamenjata se samo `Yahoo.kt` in `Yahoo.swift`.
+- **Vir cen:** Yahoo Finance je neuradni vir, njegovi pogoji pa za samodejni dostop zahtevajo dovoljenje. Avtor se je odločil, da ga ohrani in da vsak telefon kliče svoje cene. Z licenčnim virom bi se zamenjala samo `Yahoo.kt` in `Yahoo.swift`.
 - **Trgovini z aplikacijami:** Apple zahteva, da gredo napitnine razvijalcu prek nakupa v aplikaciji, zato je treba pred objavo v App Store odstraniti povezavo za kavo. Google Play jo dovoli le, če gre prejemniku celoten znesek in uporabnik z njo ničesar ne odklene. Za prenos z GitHuba ti pravili ne veljata.
 - **Preverjanje razvijalcev za Android:** Google načrtuje, da bo od leta 2027 povsod zahteval preverjanje razvijalcev, tudi za aplikacije zunaj Google Play.
 
@@ -70,5 +73,7 @@ Ključa ne smeš izgubiti: brez njega nove različice ni mogoče namestiti čez 
 
 - Android dovoli preverjanje v ozadju najpogosteje na 15 minut in ga lahko ob varčevanju z baterijo zamakne.
 - iOS sam odloča, kdaj preveri cene v ozadju, zato lahko alarmi na iPhonu zamudijo več ur.
+- Cene z Binance so v USDT in štejejo kot ameriški dolarji, razlika je približno 0,1 %. Kovanci, ki jih Binance nima, so z Yahooja.
+- Če Yahoo zapre dostop, se cene delnic pri vseh ustavijo do nove različice. Aplikacija tedaj pokaže zadnje znane cene z uro.
 - Pretekle vrednosti na grafu so v izbrano valuto preračunane po današnjem tečaju.
 - Dnevna sprememba denarnice ne upošteva spremembe menjalnega tečaja.

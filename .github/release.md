@@ -1,4 +1,4 @@
-**New in 1.6:** the eye in the wallet hides the amounts, and you can share the wallet (percentages only) or the app.
+**New in 1.7:** crypto prices from Binance, the source and time beside each price, news on Yahoo Finance, and a notice when a new version is out.
 
 **Android 8 or later:** download the `.apk` file on your phone and open it. Android asks you to allow the installation from this source.
 
@@ -6,7 +6,7 @@
 
 ---
 
-**Novo v 1.6:** oko v denarnici skrije zneske, deliš pa lahko denarnico (samo v odstotkih) ali aplikacijo.
+**Novo v 1.7:** cene kripta z Binance, vir in ura ob ceni, novice na Yahoo Finance in obvestilo, ko izide nova različica.
 
 **Android 8 ali novejši:** na telefonu prenesi datoteko `.apk` in jo odpri. Android te vpraša za dovoljenje za namestitev iz tega vira.
 
