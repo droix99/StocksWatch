@@ -1,7 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// The key stays outside the repository. Without it a release is built unsigned, never with another key.
+val signing = rootProject.file("../../keys/signing.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
     namespace = "com.stockswatch.app"
@@ -10,16 +15,23 @@ android {
         applicationId = "com.stockswatch.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
+    }
+    signingConfigs {
+        if (signing != null) create("release") {
+            storeFile = rootProject.file("../../keys/" + signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("password")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("password")
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // shortcut: debug key is fine for sideloading, use your own upload key before Google Play
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     buildFeatures { compose = true; buildConfig = true }

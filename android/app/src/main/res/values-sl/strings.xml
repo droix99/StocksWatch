@@ -93,4 +93,9 @@
     <string name="import_text">Sedanji seznam, alarmi, denarnica in nastavitve bodo zamenjani. V datoteki: sredstva %1$d, alarmi %2$d.</string>
     <string name="exported">Shranjeno</string>
     <string name="data_failed">Datoteke ni bilo mogoče prebrati ali shraniti.</string>
+    <string name="hide_amounts">Skrij zneske</string>
+    <string name="show_amounts">Pokaži zneske</string>
+    <string name="share_wallet">Deli denarnico</string>
+    <string name="share_app">Deli aplikacijo</string>
+    <string name="share_text">Delnice in kripto spremljam s StocksWatch, za Android in iPhone: %1$s</string>
 </resources>

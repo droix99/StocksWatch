@@ -24,6 +24,10 @@ struct SettingsScreen: View {
                             Text(t("refresh_info")).note()
                         }
                         DataPanel()
+                        Panel(title: t("share_app"), action: {
+                            ShareLink(item: t("share_text", downloadURL)) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }
+                                .accessibilityLabel(t("share_app"))
+                        }) {}
                         Link(destination: URL(string: "https://buymeacoffee.com/zgr0sf6qzi")!) {
                             HStack(spacing: 16) {
                                 Image(systemName: "cup.and.saucer.fill").font(.title2)

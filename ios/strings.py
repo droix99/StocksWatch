@@ -62,7 +62,7 @@ used |= {"range_day", "range_week", "range_month", "range_year", "price_open", "
 
 for lang, table in tables.items():
     missing = used - table.keys()
-    leftover = [key for key in used if "Android" in table.get(key, "")]
+    leftover = [key for key in used - {"share_text"} if "Android" in table.get(key, "")]
     if missing or leftover:
         sys.exit(f"{lang}: missing {sorted(missing)}, still about Android {leftover}")
     folder = root / "Strings" / f"{lang}.lproj"

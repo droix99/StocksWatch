@@ -195,9 +195,9 @@ private struct Detail: View {
         Panel(title: t("wallet"), action: { Button(t(a.qty > 0 ? "edit_quantity" : "add_quantity")) { editing = true } }) {
             if a.qty > 0 {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("≈ " + show(own(a.price) * a.qty)).font(.title2.weight(.semibold))
-                    Text(quantity(a.qty) + " " + a.ticker + (a.cost > 0 ? " · " + t("cost_at", money(a.cost, a.costCurrency)) : "")).note()
-                    if let gain = state.profit(a), let paid = state.paid(a) { Gain(amount: gain, from: paid, currency: state.display, label: t("since_buy")) }
+                    Text(state.hideAmounts ? hiddenAmount : "≈ " + show(own(a.price) * a.qty)).font(.title2.weight(.semibold))
+                    if !state.hideAmounts { Text(quantity(a.qty) + " " + a.ticker + (a.cost > 0 ? " · " + t("cost_at", money(a.cost, a.costCurrency)) : "")).note() }
+                    if let gain = state.profit(a), let paid = state.paid(a) { Gain(amount: gain, from: paid, currency: state.display, label: t("since_buy"), hidden: state.hideAmounts) }
                 }
             }
         }

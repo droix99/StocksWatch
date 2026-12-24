@@ -64,3 +64,25 @@ func parseNumber(_ text: String) -> Double? {
     guard clean.contains(where: \.isNumber) else { return nil }
     return Double("0" + clean + (clean.hasSuffix(".") ? "0" : "")).flatMap { $0.isFinite ? $0 : nil }
 }
+
+let downloadURL = "https://github.com/droix99/StocksWatch/releases/latest"
+
+/// Stands in for amounts and quantities while they are hidden.
+let hiddenAmount = "•••"
+
+/// What the wallet shares: percentages only, never an amount or a quantity.
+func walletSummary(_ s: AppState, today: String, sinceBuy: String, locale: Locale = .current) -> String {
+    let bought = s.holdings.filter { s.profit($0) != nil }
+    var change = [percent((s.total / s.totalBefore - 1) * 100, locale: locale) + " " + today]
+    if !bought.isEmpty {
+        let gain = bought.reduce(0) { $0 + (s.profit($1) ?? 0) }
+        let paid = bought.reduce(0) { $0 + (s.paid($1) ?? 0) }
+        change.append(percent(gain / paid * 100, locale: locale) + " " + sinceBuy)
+    }
+    let sorted = s.holdings.filter { s.value($0) != nil }.sorted { (s.value($0) ?? 0) > (s.value($1) ?? 0) }
+    var parts = sorted.prefix(5).map { a in
+        a.ticker + " " + ((s.value(a) ?? 0) / s.total).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
+    if sorted.count > 5 { parts.append("+\(sorted.count - 5)") }
+    return change.joined(separator: ", ") + "\n" + parts.joined(separator: ", ")
+}

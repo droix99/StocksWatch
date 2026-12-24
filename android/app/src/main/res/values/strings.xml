@@ -94,4 +94,9 @@
     <string name="import_text">The current list, alerts, wallet and settings will be replaced. In the file: %1$d assets, %2$d alerts.</string>
     <string name="exported">Saved</string>
     <string name="data_failed">This file could not be read or saved.</string>
+    <string name="hide_amounts">Hide amounts</string>
+    <string name="show_amounts">Show amounts</string>
+    <string name="share_wallet">Share wallet</string>
+    <string name="share_app">Share the app</string>
+    <string name="share_text">I follow stocks and crypto with StocksWatch, for Android and iPhone: %1$s</string>
 </resources>

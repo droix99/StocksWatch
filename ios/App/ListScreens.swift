@@ -222,10 +222,11 @@ struct WalletScreen: View {
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             Section {
                 ForEach(sorted) { a in
-                    AssetRow(asset: a, main: s.value(a).map { money($0, s.display) } ?? "–", key: keys[a.symbol] ?? .gray, open: { path.append(a.symbol) }) {
-                        Text(quantity(a.qty) + " × " + (s.price(a).map { money($0, s.display) } ?? "–")).foregroundStyle(Look.soft)
+                    AssetRow(asset: a, main: s.hideAmounts ? hiddenAmount : s.value(a).map { money($0, s.display) } ?? "–", key: keys[a.symbol] ?? .gray, open: { path.append(a.symbol) }) {
+                        Text((s.hideAmounts ? "" : quantity(a.qty) + " × ") + (s.price(a).map { money($0, s.display) } ?? "–")).foregroundStyle(Look.soft)
                         if let gain = s.profit(a), let paid = s.paid(a) {
-                            Text(signedMoney(gain, s.display, size: s.value(a) ?? gain) + " (" + percent(gain / paid * 100, digits: 1) + ")")
+                            let change = percent(gain / paid * 100, digits: 1)
+                            Text(s.hideAmounts ? change : signedMoney(gain, s.display, size: s.value(a) ?? gain) + " (" + change + ")")
                                 .fontWeight(.medium).foregroundStyle(Look.trend(gain / paid * 100)).minimumScaleFactor(0.6)
                         }
                     } middle: {
@@ -246,12 +247,25 @@ private struct WalletBoard: View {
         let bought = held.filter { state.profit($0) != nil }
         let shown = parts.filter { $0.0 > 0.004 }
         Board {
-            Text(t("total")).font(.subheadline).foregroundStyle(Look.soft)
-            Text("≈ " + money(state.total, state.display)).font(.system(.largeTitle, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5).padding(.vertical, 4)
+            HStack(spacing: 0) {
+                Text(t("total")).font(.subheadline).foregroundStyle(Look.soft)
+                Spacer(minLength: 0)
+                Button { Repo.shared.update { $0.hideAmounts.toggle() } } label: { Image(systemName: state.hideAmounts ? "eye.slash" : "eye").frame(width: 44, height: 44) }
+                    .accessibilityLabel(t(state.hideAmounts ? "show_amounts" : "hide_amounts"))
+                if state.total > 0 {
+                    ShareLink(item: t("wallet") + ": " + walletSummary(state, today: t("today"), sinceBuy: t("since_buy")) + "\n\n" + t("share_text", downloadURL)) {
+                        Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(t("share_wallet"))
+                }
+            }
+            .buttonStyle(.borderless).tint(Look.text) // borderless, or a tap anywhere in the list row presses both
+            .padding(.top, -12).padding(.trailing, -12)
+            Text(state.hideAmounts ? hiddenAmount : "≈ " + money(state.total, state.display)).font(.system(.largeTitle, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5).padding(.vertical, 4)
             if state.total > 0 {
-                Gain(amount: state.total - state.totalBefore, from: state.totalBefore, currency: state.display, label: t("today"))
+                Gain(amount: state.total - state.totalBefore, from: state.totalBefore, currency: state.display, label: t("today"), hidden: state.hideAmounts)
                 if !bought.isEmpty {
-                    Gain(amount: bought.reduce(0) { $0 + (state.profit($1) ?? 0) }, from: bought.reduce(0) { $0 + (state.paid($1) ?? 0) }, currency: state.display, label: t("since_buy"))
+                    Gain(amount: bought.reduce(0) { $0 + (state.profit($1) ?? 0) }, from: bought.reduce(0) { $0 + (state.paid($1) ?? 0) }, currency: state.display, label: t("since_buy"), hidden: state.hideAmounts)
                 }
                 GeometryReader { box in
                     let room = box.size.width - 2 * CGFloat(shown.count - 1)

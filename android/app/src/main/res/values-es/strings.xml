@@ -93,4 +93,9 @@
     <string name="import_text">Se reemplazarán la lista, las alertas, la cartera y los ajustes actuales. En el archivo: activos %1$d, alertas %2$d.</string>
     <string name="exported">Guardado</string>
     <string name="data_failed">No se pudo leer o guardar el archivo.</string>
+    <string name="hide_amounts">Ocultar importes</string>
+    <string name="show_amounts">Mostrar importes</string>
+    <string name="share_wallet">Compartir cartera</string>
+    <string name="share_app">Compartir la app</string>
+    <string name="share_text">Sigo acciones y cripto con StocksWatch, para Android y iPhone: %1$s</string>
 </resources>

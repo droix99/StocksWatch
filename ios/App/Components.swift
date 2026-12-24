@@ -60,11 +60,12 @@ struct Gain: View {
     let from: Double
     let currency: String
     let label: String
+    var hidden = false
 
     var body: some View {
         HStack(spacing: 8) {
             ChangePill(change: amount / from * 100, font: .subheadline)
-            Text(signedMoney(amount, currency, size: from)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            if !hidden { Text(signedMoney(amount, currency, size: from)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6) }
             Spacer(minLength: 4)
             Text(label).foregroundStyle(Look.soft).lineLimit(1).minimumScaleFactor(0.6)
         }

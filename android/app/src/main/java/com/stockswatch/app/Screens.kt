@@ -122,6 +122,10 @@ import kotlin.math.abs
 
 const val COFFEE_URL = "https://buymeacoffee.com/zgr0sf6qzi"
 const val AUTHOR_URL = "https://www.linkedin.com/in/matejbudja"
+const val DOWNLOAD_URL = "https://github.com/droix99/StocksWatch/releases/latest"
+
+/** Stands in for amounts and quantities while they are hidden. */
+private const val HIDDEN = "•••"
 
 private val popular = listOf(
     Hit("BTC-USD", "Bitcoin", true, ""), Hit("ETH-USD", "Ethereum", true, ""), Hit("SOL-USD", "Solana", true, ""),
@@ -373,11 +377,20 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     fun part(a: Asset) = if (total > 0) (state.value(a) ?: 0.0) / total else 0.0
     val top = @Composable {
         Board {
-            Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("≈ " + money(total, state.display, locale), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 38.sp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton({ Repo.update { it.copy(hideAmounts = !it.hideAmounts) } }) {
+                    AppIcon(if (state.hideAmounts) R.drawable.ic_eye_off else R.drawable.ic_eye, stringResource(if (state.hideAmounts) R.string.show_amounts else R.string.hide_amounts), Modifier.size(22.dp))
+                }
+                if (total > 0) {
+                    val text = stringResource(R.string.wallet) + ": " + walletSummary(state, locale, stringResource(R.string.today), stringResource(R.string.since_buy)) + "\n\n" + stringResource(R.string.share_text, DOWNLOAD_URL)
+                    ShareButton(stringResource(R.string.share_wallet), text)
+                }
+            }
+            Text(if (state.hideAmounts) HIDDEN else "≈ " + money(total, state.display, locale), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 38.sp))
             if (total > 0) {
-                Gain(change, state.totalBefore, state.display, stringResource(R.string.today))
-                if (bought.isNotEmpty()) Gain(bought.sumOf { state.profit(it)!! }, bought.sumOf { state.paid(it)!! }, state.display, stringResource(R.string.since_buy))
+                Gain(change, state.totalBefore, state, stringResource(R.string.today))
+                if (bought.isNotEmpty()) Gain(bought.sumOf { state.profit(it)!! }, bought.sumOf { state.paid(it)!! }, state, stringResource(R.string.since_buy))
                 Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(10.dp).clip(CircleShape), Arrangement.spacedBy(2.dp)) {
                     sorted.filter { part(it) > 0.004 }.forEach { Spacer(Modifier.weight(part(it).toFloat()).fillMaxHeight().background(keys[it.symbol] ?: Color.Gray)) }
                 }
@@ -389,13 +402,13 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     val whole = NumberFormat.getPercentInstance(locale)
     RefreshableList(state, top, sorted) { a ->
         AssetRow(
-            a, state.value(a)?.let { money(it, state.display, locale) } ?: "–", key = keys[a.symbol] ?: Color.Gray,
+            a, if (state.hideAmounts) HIDDEN else state.value(a)?.let { money(it, state.display, locale) } ?: "–", key = keys[a.symbol] ?: Color.Gray,
             left = {
-                Subtitle(quantity(a.qty, locale) + " × " + (state.price(a)?.let { money(it, state.display, locale) } ?: "–"))
+                Subtitle((if (state.hideAmounts) "" else quantity(a.qty, locale) + " × ") + (state.price(a)?.let { money(it, state.display, locale) } ?: "–"))
                 state.profit(a)?.let {
                     val pct = it / state.paid(a)!! * 100
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { // with a large font the percent moves below, a number never breaks
-                        listOf(signedMoney(it, state.display, locale, state.value(a)!!), "(" + percent(pct, locale, 1) + ")").forEach { part ->
+                        (if (state.hideAmounts) listOf(percent(pct, locale, 1)) else listOf(signedMoney(it, state.display, locale, state.value(a)!!), "(" + percent(pct, locale, 1) + ")")).forEach { part ->
                             Text(part, color = trendColor(pct), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 12.sp))
                         }
                     }
@@ -406,13 +419,22 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     }
 }
 
+/** Opens the share sheet of the phone. */
+@Composable
+private fun ShareButton(label: String, text: String) {
+    val context = LocalContext.current
+    IconButton({ context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }) {
+        AppIcon(R.drawable.ic_share, label, Modifier.size(22.dp))
+    }
+}
+
 /** A change in percent and money, with what it is measured from at the end. */
 @Composable
-private fun Gain(amount: Double, from: Double, currency: String, label: String) {
+private fun Gain(amount: Double, from: Double, state: AppState, label: String) {
     val pct = amount / from * 100
     Row(Modifier.padding(vertical = 2.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         ChangePill(percent(pct, currentLocale()), pct, MaterialTheme.typography.labelLarge)
-        Text(signedMoney(amount, currency, currentLocale(), from), style = MaterialTheme.typography.bodyMedium)
+        if (!state.hideAmounts) Text(signedMoney(amount, state.display, currentLocale(), from), style = MaterialTheme.typography.bodyMedium)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
     }
 }
@@ -532,7 +554,7 @@ private fun QuantityDialog(state: AppState, a: Asset, onDismiss: () -> Unit, onS
                 NumberField(cost, { cost = it }, stringResource(R.string.cost), currency)
                 if (result != null) {
                     Text(quantity(result.qty, locale) + " " + ticker(a) + (state.value(result)?.let { " ≈ " + money(it, state.display, locale) } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (result.qty > 0) state.profit(result)?.let { Gain(it, state.paid(result)!!, state.display, stringResource(R.string.since_buy)) }
+                    if (result.qty > 0) state.profit(result)?.let { Gain(it, state.paid(result)!!, state.copy(hideAmounts = false), stringResource(R.string.since_buy)) }
                 }
             }
         },
@@ -672,9 +694,9 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
 
             Panel(stringResource(R.string.wallet), { TextButton({ dialog = "qty" }) { Text(stringResource(if (a.qty > 0) R.string.edit_quantity else R.string.add_quantity)) } }) {
                 if (a.qty > 0) {
-                    Text("≈ " + show(price * a.qty), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Subtitle(quantity(a.qty, locale) + " " + ticker(a) + if (a.cost > 0) " · " + stringResource(R.string.cost_at, money(a.cost, a.costCurrency, locale)) else "")
-                    state.profit(a)?.let { Spacer(Modifier.height(8.dp)); Gain(it, state.paid(a)!!, state.display, stringResource(R.string.since_buy)) }
+                    Text(if (state.hideAmounts) HIDDEN else "≈ " + show(price * a.qty), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    if (!state.hideAmounts) Subtitle(quantity(a.qty, locale) + " " + ticker(a) + if (a.cost > 0) " · " + stringResource(R.string.cost_at, money(a.cost, a.costCurrency, locale)) else "")
+                    state.profit(a)?.let { Spacer(Modifier.height(8.dp)); Gain(it, state.paid(a)!!, state, stringResource(R.string.since_buy)) }
                 }
             }
         }
@@ -811,6 +833,7 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
     }
 
     DataPanel()
+    Panel(stringResource(R.string.share_app), { ShareButton(stringResource(R.string.share_app), stringResource(R.string.share_text, DOWNLOAD_URL)) }) {}
 
     val links = LocalUriHandler.current
     Surface({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {

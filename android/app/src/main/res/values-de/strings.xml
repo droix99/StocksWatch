@@ -93,4 +93,9 @@
     <string name="import_text">Aktuelle Liste, Alarme, Wallet und Einstellungen werden ersetzt. In der Datei: Werte %1$d, Alarme %2$d.</string>
     <string name="exported">Gespeichert</string>
     <string name="data_failed">Die Datei konnte nicht gelesen oder gespeichert werden.</string>
+    <string name="hide_amounts">Beträge ausblenden</string>
+    <string name="show_amounts">Beträge anzeigen</string>
+    <string name="share_wallet">Wallet teilen</string>
+    <string name="share_app">App teilen</string>
+    <string name="share_text">Aktien und Krypto verfolge ich mit StocksWatch, für Android und iPhone: %1$s</string>
 </resources>

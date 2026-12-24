@@ -52,3 +52,14 @@ fun parseNumber(text: String): Double? {
     val clean = if (single) s.take(last).filter(Char::isDigit) + "." + s.drop(last + 1) else s.filter(Char::isDigit)
     return clean.toDoubleOrNull()?.takeIf { it.isFinite() }
 }
+
+/** What the wallet shares: percentages only, never an amount or a quantity. */
+fun walletSummary(s: AppState, locale: Locale, today: String, sinceBuy: String): String {
+    val bought = s.holdings.filter { s.profit(it) != null }
+    val change = mutableListOf(percent((s.total / s.totalBefore - 1) * 100, locale) + " " + today)
+    if (bought.isNotEmpty()) change += percent(bought.sumOf { s.profit(it)!! } / bought.sumOf { s.paid(it)!! } * 100, locale) + " " + sinceBuy
+    val whole = NumberFormat.getPercentInstance(locale)
+    val sorted = s.holdings.filter { s.value(it) != null }.sortedByDescending { s.value(it) }
+    val parts = sorted.take(5).map { ticker(it) + " " + whole.format(s.value(it)!! / s.total) } + listOfNotNull("+${sorted.size - 5}".takeIf { sorted.size > 5 })
+    return change.joinToString(", ") + "\n" + parts.joinToString(", ")
+}

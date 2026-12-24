@@ -64,6 +64,13 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(state.profit(with(a) { $0.costCurrency = "JPY" }))
     }
 
+    func testSharedWalletHasNoAmounts() {
+        let s = with(state) { $0.assets = [sap, with(aapl) { $0.cost = 100; $0.costCurrency = "EUR" }] }
+        XCTAssertEqual(walletSummary(s, today: "today", sinceBuy: "since", locale: us), "+17.98 % today, +60.00 % since\nAAPL 76%, SAP.DE 24%")
+        let many = with(state) { $0.assets = (0..<7).map { i in with(sap) { $0.symbol = "S\(i)" } } }
+        XCTAssertTrue(walletSummary(many, today: "today", sinceBuy: "since", locale: us).hasSuffix("14%, +2"))
+    }
+
     func testImportRefusesWhatWouldCrashLater() throws {
         func json(_ s: AppState) -> Data { try! JSONEncoder().encode(s) }
         let good = with(state) {

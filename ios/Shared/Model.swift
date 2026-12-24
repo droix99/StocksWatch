@@ -52,6 +52,8 @@ struct AppState: Codable, Equatable {
     /// 0 follows the phone, 1 is light, 2 is dark.
     var appTheme = 0
     var widgetTheme = 0
+    /// The wallet shows no amounts and quantities, only percentages.
+    var hideAmounts = false
 
     /// Nil when the exchange rate is not known yet.
     func convert(_ amount: Double, from: String, to: String? = nil) -> Double? {
@@ -139,6 +141,7 @@ extension AppState {
         candles = try c.value(.candles, false)
         appTheme = try c.value(.appTheme, 0)
         widgetTheme = try c.value(.widgetTheme, 0)
+        hideAmounts = try c.value(.hideAmounts, false)
     }
 
     struct BadFile: Error {}

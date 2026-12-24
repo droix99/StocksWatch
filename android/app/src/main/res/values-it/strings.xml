@@ -93,4 +93,9 @@
     <string name="import_text">Lista, avvisi, wallet e impostazioni attuali verranno sostituiti. Nel file: titoli %1$d, avvisi %2$d.</string>
     <string name="exported">Salvato</string>
     <string name="data_failed">Impossibile leggere o salvare il file.</string>
+    <string name="hide_amounts">Nascondi importi</string>
+    <string name="show_amounts">Mostra importi</string>
+    <string name="share_wallet">Condividi portafoglio</string>
+    <string name="share_app">Condividi l\'app</string>
+    <string name="share_text">Seguo azioni e cripto con StocksWatch, per Android e iPhone: %1$s</string>
 </resources>

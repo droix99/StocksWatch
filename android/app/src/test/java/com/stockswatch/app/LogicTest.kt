@@ -57,6 +57,13 @@ class LogicTest {
         assertNull(state.profit(a.copy(costCurrency = "JPY")))
     }
 
+    @Test fun sharedWalletHasNoAmounts() {
+        val s = state.copy(assets = listOf(sap, aapl.copy(cost = 100.0, costCurrency = "EUR")))
+        assertEquals("+17.98 % today, +60.00 % since\nAAPL 76%, SAP.DE 24%", walletSummary(s, Locale.US, "today", "since"))
+        val many = state.copy(assets = List(7) { sap.copy(symbol = "S$it") })
+        assertTrue(walletSummary(many, Locale.US, "today", "since").endsWith("S4 14%, +2"))
+    }
+
     @Test fun importRefusesWhatWouldCrashLater() {
         val good = state.copy(alerts = listOf(Alert(1, "AAPL", true, 5.0, "USD")), appSeconds = 30, appTheme = 2)
         assertEquals(good, AppState.fromFile(good.toJson()))
@@ -75,10 +82,10 @@ class LogicTest {
     }
 
     @Test fun dataFromVersion1GetsDefaultIntervals() {
-        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme|cost|costCurrency|daily|firedAt)":"?[\w.]+"?,?"""), "").replace(",}", "}")
+        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme|hideAmounts|cost|costCurrency|daily|firedAt)":"?[\w.]+"?,?"""), "").replace(",}", "}")
         assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
         assertEquals(state, AppState.fromJson(old))
-        val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 30, backgroundMinutes = 60, candles = true)
+        val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 30, backgroundMinutes = 60, candles = true, hideAmounts = true)
         assertEquals(changed, AppState.fromJson(changed.toJson()))
     }
 

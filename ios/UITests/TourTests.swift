@@ -61,6 +61,11 @@ final class TourTests: XCTestCase {
             sleep(1)
         }
         shot("05-denarnica")
+        tap("Skrij zneske")
+        XCTAssertTrue(app.buttons["Pokaži zneske"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["•••"].exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "≈")).firstMatch.exists)
+        shot("05a-skrito")
 
         row("BTC").tap()
         XCTAssertTrue(app.buttons["Svečni graf"].waitForExistence(timeout: 8))
@@ -108,6 +113,12 @@ final class TourTests: XCTestCase {
         shot("14-nemscina")
         tap("Mein Wallet")
         XCTAssertTrue(row("BTC").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Beträge anzeigen"].exists, "The amounts have to stay hidden")
         shot("15-nemscina-denarnica")
+        tap("Beträge anzeigen")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "≈")).firstMatch.waitForExistence(timeout: 5))
+        tap("Wallet teilen")
+        sleep(4)
+        shot("16-deljenje")
     }
 }

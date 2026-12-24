@@ -93,4 +93,9 @@
     <string name="import_text">Trenutačni popis, alarmi, novčanik i postavke bit će zamijenjeni. U datoteci: stavke %1$d, alarmi %2$d.</string>
     <string name="exported">Spremljeno</string>
     <string name="data_failed">Datoteku nije bilo moguće pročitati ili spremiti.</string>
+    <string name="hide_amounts">Sakrij iznose</string>
+    <string name="show_amounts">Prikaži iznose</string>
+    <string name="share_wallet">Podijeli novčanik</string>
+    <string name="share_app">Podijeli aplikaciju</string>
+    <string name="share_text">Dionice i kripto pratim uz StocksWatch, za Android i iPhone: %1$s</string>
 </resources>
