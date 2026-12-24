@@ -95,4 +95,4 @@ Never lose the key: without it nobody can install a new version over the old one
 
 [M. Budja](https://www.linkedin.com/in/matejbudja).
 
-[![Buy me a coffee](docs/coffee.svg)](https://buymeacoffee.com/zgr0sf6qzi)
+<a href="https://www.buymeacoffee.com/zGR0sF6qzi" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="217" height="60"></a>
