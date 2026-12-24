@@ -156,4 +156,32 @@ class LogicTest {
         assertTrue(money(1234.5, "EUR", Locale.forLanguageTag("sl")).startsWith("1.234,50"))
         assertEquals("0.00000001", plain(1e-8))
     }
+
+    @Test fun onlyKnownCoinsComeFromBinance() {
+        assertEquals("BTCUSDT", Binance.pair("BTC-USD"))
+        assertEquals("SUIUSDT", Binance.pair("SUI20947-USD"))
+        assertNull(Binance.pair("SUI-USD")) // another coin with the same ticker
+        assertNull(Binance.pair("BTC-EUR"))
+        assertNull(Binance.pair("BTC"))
+        val q = parseKlines("""[[1000000,"100.0","130.0","90.0","120.0","5",1299999],[1300000,"120.0","126.0","110.0","125.0","5",1599999]]""")
+        assertEquals(125.0, q.price, 1e-9)
+        assertEquals(25.0, q.changePct, 1e-9)
+        assertEquals(listOf(Candle(1000, 100.0, 130.0, 90.0, 120.0), Candle(1300, 120.0, 126.0, 110.0, 125.0)), q.candles)
+        assertEquals("Binance", q.source)
+    }
+
+    @Test fun sourceAndTimeSurviveSavingAndAreOptional() {
+        val s = state.copy(assets = listOf(aapl.copy(source = "Binance", updatedAt = 5)))
+        assertEquals(s, AppState.fromJson(s.toJson()))
+        val old = AppState.fromJson(s.toJson().replace(Regex(""","source":"Binance"|"source":"Binance",|,"updatedAt":5|"updatedAt":5,"""), ""))
+        assertEquals("Yahoo Finance", old.assets.single().source)
+        assertEquals(0L, old.assets.single().updatedAt)
+    }
+
+    @Test fun comparesVersionsAsNumbers() {
+        assertTrue(isNewer("v1.10", "1.9"))
+        assertTrue(isNewer("v2.0", "1.7"))
+        assertTrue(isNewer("v1.7.1", "1.7"))
+        assertEquals(listOf(false, false, false, false), listOf(isNewer("v1.7", "1.7"), isNewer("v1.7.0", "1.7"), isNewer("v1.6", "1.7"), isNewer("latest", "1.7")))
+    }
 }

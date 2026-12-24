@@ -26,8 +26,8 @@ struct Prices: TimelineProvider {
             var state = Store.peek() ?? AppState()
             state.assets = Array(state.assets.prefix(8))
             if Date.now.timeIntervalSince1970 - Double(state.updatedAt) / 1000 > 30 { // the app has just saved newer prices otherwise
-                let quotes = await Yahoo.latest(Dictionary(state.assets.map { ($0.symbol, $0.crypto) }) { a, _ in a })
-                let rates = await Yahoo.rates(Set(state.assets.map(\.currency) + quotes.values.map(\.currency) + ["EUR"]))
+                let quotes = await PriceFeed.latest(Dictionary(state.assets.map { ($0.symbol, $0.crypto) }) { a, _ in a })
+                let rates = await PriceFeed.rates(Set(state.assets.map(\.currency) + quotes.values.map(\.currency) + ["EUR"]))
                 state.apply(quotes, rates)
             }
             completion(Timeline(entries: [Moment(date: .now, state: state)], policy: .after(.now + 15 * 60))) // iOS can wait longer

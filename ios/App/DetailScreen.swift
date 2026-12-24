@@ -53,6 +53,7 @@ private struct Detail: View {
                 .padding(.horizontal, 8)
                 board
                 if let quote = chart?.quote { ranges(quote) }
+                Panel(title: t("news"), action: { Link(Yahoo.name, destination: Yahoo.newsURL(a.symbol)) }) {}
                 alerts
                 holding
             }
@@ -69,7 +70,7 @@ private struct Detail: View {
             failed = false
             let wanted = range
             do {
-                let quote = try await Yahoo.chart(a.symbol, crypto: a.crypto, wanted)
+                let quote = try await PriceFeed.chart(a.symbol, crypto: a.crypto, wanted)
                 if !Task.isCancelled { loaded = (wanted, quote) }
             } catch {
                 if !Task.isCancelled { failed = true }
@@ -153,6 +154,7 @@ private struct Detail: View {
             .frame(maxWidth: .infinity).frame(height: 260)
             Segments(options: ChartRange.allCases.map { Option(value: $0, label: t($0.label)) }, selected: range, stretch: true) { range = $0 }
                 .padding(.top, 16)
+            Credit(source: a.source, updatedAt: a.updatedAt > 0 ? a.updatedAt : state.updatedAt).padding(.top, 12)
         }
     }
 

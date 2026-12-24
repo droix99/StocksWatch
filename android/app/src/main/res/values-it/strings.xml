@@ -51,7 +51,7 @@
     <string name="author">Autore:</string>
     <string name="understood">Ho capito</string>
     <string name="disclaimer_title">Avvertenza</string>
-    <string name="disclaimer">StocksWatch ha solo scopo informativo e non costituisce consulenza finanziaria, d’investimento o fiscale. I prezzi provengono da Yahoo Finance e possono essere in ritardo o errati. Gli avvisi possono tardare o non arrivare. Verifica i prezzi presso la tua banca o il tuo broker prima di ogni decisione. Usi l’app a tuo rischio.\n\nLista, avvisi e quantità del wallet restano su questo telefono e nel suo backup Android. Alla fonte dei prezzi vengono inviati solo le tue ricerche e i simboli che segui.</string>
+    <string name="disclaimer">StocksWatch ha solo scopo informativo e non costituisce consulenza finanziaria, d’investimento o fiscale. I prezzi provengono da Yahoo Finance e Binance e possono essere in ritardo o errati. Gli avvisi possono tardare o non arrivare. Verifica i prezzi presso la tua banca o il tuo broker prima di ogni decisione. Usi l’app a tuo rischio.\n\nLista, avvisi e quantità del wallet restano su questo telefono e nel suo backup Android. Alle fonti dei prezzi vengono inviati solo le tue ricerche e i simboli che segui. Una volta al giorno l’app chiede a GitHub se c’è una nuova versione.</string>
     <string name="widget_desc">Le tue azioni e cripto a colpo d’occhio</string>
     <string name="widget_empty">Tocca per aggiungere azioni o cripto.</string>
     <string name="order_hint">Tieni premuta e trascina una riga per cambiare l’ordine. Vale anche per il widget.</string>
@@ -98,4 +98,10 @@
     <string name="share_wallet">Condividi portafoglio</string>
     <string name="share_app">Condividi l\'app</string>
     <string name="share_text">Seguo azioni e cripto con StocksWatch, per Android e iPhone: %1$s</string>
+    <string name="prices_from">Prezzi: %1$s</string>
+    <string name="news">Notizie</string>
+    <string name="sources">Fonti dei prezzi</string>
+    <string name="sources_info">I prezzi di azioni e fondi, i cambi, la ricerca e le notizie provengono da Yahoo Finance. La maggior parte dei prezzi delle criptovalute proviene da Binance, in USDT, vicino al dollaro USA. StocksWatch non è collegata a nessuno dei due.</string>
+    <string name="new_version">È disponibile la versione %1$s</string>
+    <string name="download">Scarica</string>
 </resources>

@@ -51,7 +51,7 @@
     <string name="author">Avtor:</string>
     <string name="understood">Razumem</string>
     <string name="disclaimer_title">Omejitev odgovornosti</string>
-    <string name="disclaimer">StocksWatch je zgolj informativne narave in ni finančni, naložbeni ali davčni nasvet. Cene so iz vira Yahoo Finance in so lahko zakasnjene ali napačne. Alarmi lahko zamujajo ali odpovedo. Pred vsako odločitvijo preveri cene pri svoji banki ali posredniku. Aplikacijo uporabljaš na lastno odgovornost.\n\nSeznam, alarmi in količine v denarnici ostanejo na tem telefonu in v njegovi varnostni kopiji Android. Viru cen se pošljejo samo tvoja iskanja in oznake, ki jim slediš.</string>
+    <string name="disclaimer">StocksWatch je zgolj informativne narave in ni finančni, naložbeni ali davčni nasvet. Cene so iz virov Yahoo Finance in Binance ter so lahko zakasnjene ali napačne. Alarmi lahko zamujajo ali odpovedo. Pred vsako odločitvijo preveri cene pri svoji banki ali posredniku. Aplikacijo uporabljaš na lastno odgovornost.\n\nSeznam, alarmi in količine v denarnici ostanejo na tem telefonu in v njegovi varnostni kopiji Android. Virom cen se pošljejo samo tvoja iskanja in oznake, ki jim slediš. Enkrat na dan aplikacija pri GitHubu preveri, ali je na voljo nova različica.</string>
     <string name="widget_desc">Tvoje delnice in kripto na enem mestu</string>
     <string name="widget_empty">Tapni in dodaj delnico ali kripto.</string>
     <string name="order_hint">Pridrži in povleci vrstico za drug vrstni red. Enak velja za widget.</string>
@@ -98,4 +98,10 @@
     <string name="share_wallet">Deli denarnico</string>
     <string name="share_app">Deli aplikacijo</string>
     <string name="share_text">Delnice in kripto spremljam s StocksWatch, za Android in iPhone: %1$s</string>
+    <string name="prices_from">Cene: %1$s</string>
+    <string name="news">Novice</string>
+    <string name="sources">Viri cen</string>
+    <string name="sources_info">Cene delnic in skladov, tečaji, iskanje in novice so iz vira Yahoo Finance. Večina cen kriptovalut je z Binance, v USDT, ki je blizu ameriškemu dolarju. StocksWatch z njima ni povezan.</string>
+    <string name="new_version">Na voljo je različica %1$s</string>
+    <string name="download">Prenesi</string>
 </resources>

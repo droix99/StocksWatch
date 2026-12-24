@@ -55,6 +55,7 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(repo.state.appSeconds))
             }
         }
+        .task(id: phase) { if phase == .active { await repo.checkVersion() } }
         .onAppear { applyTheme(repo.state.appTheme) }
         .onChange(of: repo.state.appTheme) { applyTheme(repo.state.appTheme) }
         .onChange(of: phase) { if phase == .background { schedulePrices() } }

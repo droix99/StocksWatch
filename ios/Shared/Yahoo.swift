@@ -23,6 +23,7 @@ struct Quote: Equatable {
     var yearHigh: Double?
     /// When the price was set, in seconds of the exchange's own clock, so that dividing by a day gives the trading day.
     var time = 0
+    var source = Yahoo.name
 }
 
 enum ChartRange: String, CaseIterable, Identifiable {
@@ -50,16 +51,9 @@ enum ChartRange: String, CaseIterable, Identifiable {
 
 // shortcut: unofficial Yahoo Finance endpoint without a key or guarantee, move to a licensed feed before a commercial release
 enum Yahoo {
-    private static let session: URLSession = {
-        let c = URLSessionConfiguration.ephemeral
-        c.httpMaximumConnectionsPerHost = 6
-        c.timeoutIntervalForRequest = 10
-        c.timeoutIntervalForResource = 20
-        c.httpAdditionalHeaders = ["User-Agent": "Mozilla/5.0 (iPhone)"]
-        return URLSession(configuration: c)
-    }()
+    static let name = "Yahoo Finance"
+    static let home = "https://finance.yahoo.com/"
 
-    /// The latest price with a coarse day of prices, light enough to ask for often.
     static func latest(_ symbol: String, crypto: Bool) async throws -> Quote { try await load(symbol, crypto, day: true, "range=1d&interval=15m") }
     static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote { try await load(symbol, crypto, day: range == .day, range.query) }
 
@@ -74,37 +68,16 @@ enum Yahoo {
         try parseSearch(await get("/v1/finance/search?q=\(encode(text))&quotesCount=15&newsCount=0"))
     }
 
-    /// The latest quotes of several symbols. The ones that could not be loaded are left out.
-    static func latest(_ symbols: [String: Bool]) async -> [String: Quote] {
-        await withTaskGroup(of: (String, Quote?).self) { group in
-            for (symbol, crypto) in symbols { group.addTask { (symbol, try? await latest(symbol, crypto: crypto)) } }
-            var found: [String: Quote] = [:]
-            for await (symbol, quote) in group { found[symbol] = quote }
-            return found
-        }
-    }
-
-    /// USD values of the currencies, without the ones that could not be loaded.
-    static func rates(_ currencies: Set<String>) async -> [String: Double] {
-        let pairs = currencies.subtracting(["USD"]).map { ("\($0)USD=X", false) }
-        let quotes = await latest(Dictionary(uniqueKeysWithValues: pairs))
-        return Dictionary(uniqueKeysWithValues: quotes.map { (String($0.key.prefix(3)), $0.value.price) })
-    }
+    static func newsURL(_ symbol: String) -> URL { URL(string: "\(home)quote/\(encode(symbol))/news/") ?? URL(string: home)! }
 
     private static func encode(_ s: String) -> String {
         s.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._")) ?? ""
     }
 
     private static func get(_ path: String) async throws -> Data {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["STOCKS_SAMPLE"] != nil { return Sample.reply(path) }
-        #endif
         var last: Error = URLError(.badServerResponse)
         for host in ["query1", "query2"] {
-            do {
-                let (data, reply) = try await session.data(from: URL(string: "https://\(host).finance.yahoo.com\(path)")!)
-                if (reply as? HTTPURLResponse)?.statusCode == 200 { return data }
-            } catch {
+            do { return try await httpGet("https://\(host).finance.yahoo.com\(path)") } catch {
                 try Task.checkCancellation()
                 last = error
             }

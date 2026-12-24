@@ -86,3 +86,15 @@ func walletSummary(_ s: AppState, today: String, sinceBuy: String, locale: Local
     if sorted.count > 5 { parts.append("+\(sorted.count - 5)") }
     return change.joined(separator: ", ") + "\n" + parts.joined(separator: ", ")
 }
+
+/// Whether the release `tag`, such as "v1.10", is later than the version `own`.
+func isNewer(_ tag: String, than own: String) -> Bool {
+    func parts(_ s: String) -> [Int]? {
+        let all = s.drop { $0 == "v" }.split(separator: ".", omittingEmptySubsequences: false).map { Int($0) }
+        return all.contains(nil) ? nil : all.compactMap { $0 }
+    }
+    guard var a = parts(tag), var b = parts(own) else { return false }
+    while a.count < b.count { a.append(0) }
+    while b.count < a.count { b.append(0) }
+    return b.lexicographicallyPrecedes(a)
+}

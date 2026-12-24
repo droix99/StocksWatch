@@ -52,7 +52,7 @@
     <string name="author">Author:</string>
     <string name="understood">I understand</string>
     <string name="disclaimer_title">Disclaimer</string>
-    <string name="disclaimer">StocksWatch is for information only and is not financial, investment or tax advice. Prices come from Yahoo Finance and can be delayed or wrong. Alerts can be late or fail. Check prices with your bank or broker before any decision. You use the app at your own risk.\n\nYour list, alerts and wallet amounts stay on this phone and in its Android backup. Only your searches and the symbols you follow are sent to the price source.</string>
+    <string name="disclaimer">StocksWatch is for information only and is not financial, investment or tax advice. Prices come from Yahoo Finance and Binance and can be delayed or wrong. Alerts can be late or fail. Check prices with your bank or broker before any decision. You use the app at your own risk.\n\nYour list, alerts and wallet amounts stay on this phone and in its Android backup. Only your searches and the symbols you follow are sent to the price sources. Once a day the app asks GitHub for a new version.</string>
     <string name="widget_desc">Your stocks and crypto at a glance</string>
     <string name="widget_empty">Tap to add a stock or crypto.</string>
     <string name="order_hint">Hold and drag a row to change the order. The widget uses the same order.</string>
@@ -99,4 +99,10 @@
     <string name="share_wallet">Share wallet</string>
     <string name="share_app">Share the app</string>
     <string name="share_text">I follow stocks and crypto with StocksWatch, for Android and iPhone: %1$s</string>
+    <string name="prices_from">Prices: %1$s</string>
+    <string name="news">News</string>
+    <string name="sources">Price sources</string>
+    <string name="sources_info">Stock prices, funds, exchange rates, search and news come from Yahoo Finance. Most crypto prices come from Binance, in USDT, which is close to the US dollar. StocksWatch is not connected with either of them.</string>
+    <string name="new_version">Version %1$s is available</string>
+    <string name="download">Download</string>
 </resources>

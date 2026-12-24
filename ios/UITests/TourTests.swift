@@ -47,6 +47,7 @@ final class TourTests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Spremljam"].waitForExistence(timeout: 8))
             sleep(1)
         }
+        XCTAssertTrue(app.staticTexts["Na voljo je različica 9.9"].exists)
         shot("03-seznam")
 
         tap("Moja denarnica")
@@ -70,6 +71,7 @@ final class TourTests: XCTestCase {
         row("BTC").tap()
         XCTAssertTrue(app.buttons["Svečni graf"].waitForExistence(timeout: 8))
         sleep(2)
+        XCTAssertTrue(app.staticTexts["Cene: Binance"].exists)
         shot("06-podrobnosti")
         let chart = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", "Graf cene")).firstMatch
         if chart.exists { chart.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap() }
@@ -97,6 +99,8 @@ final class TourTests: XCTestCase {
         tap("Temna")
         sleep(1)
         shot("12-temna")
+        app.swipeUp()
+        shot("12a-viri")
         app.swipeUp()
         let drawer = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Omejitev odgovornosti")).firstMatch
         XCTAssertTrue(drawer.waitForExistence(timeout: 8))

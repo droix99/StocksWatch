@@ -51,7 +51,7 @@
     <string name="author">Autor:</string>
     <string name="understood">Verstanden</string>
     <string name="disclaimer_title">Haftungsausschluss</string>
-    <string name="disclaimer">StocksWatch dient nur der Information und ist keine Finanz-, Anlage- oder Steuerberatung. Kurse stammen von Yahoo Finance und können verzögert oder falsch sein. Alarme können verspätet kommen oder ausfallen. Prüfe Kurse vor jeder Entscheidung bei deiner Bank oder deinem Broker. Die Nutzung erfolgt auf eigene Gefahr.\n\nListe, Alarme und Wallet-Mengen bleiben auf diesem Handy und in seinem Android-Backup. An die Kursquelle gehen nur deine Suchanfragen und die Symbole, die du verfolgst.</string>
+    <string name="disclaimer">StocksWatch dient nur der Information und ist keine Finanz-, Anlage- oder Steuerberatung. Kurse stammen von Yahoo Finance und Binance und können verzögert oder falsch sein. Alarme können verspätet kommen oder ausfallen. Prüfe Kurse vor jeder Entscheidung bei deiner Bank oder deinem Broker. Die Nutzung erfolgt auf eigene Gefahr.\n\nListe, Alarme und Wallet-Mengen bleiben auf diesem Handy und in seinem Android-Backup. An die Kursquellen gehen nur deine Suchanfragen und die Symbole, die du verfolgst. Einmal am Tag fragt die App bei GitHub nach einer neuen Version.</string>
     <string name="widget_desc">Deine Aktien und Kryptos auf einen Blick</string>
     <string name="widget_empty">Tippe, um Aktien oder Krypto hinzuzufügen.</string>
     <string name="order_hint">Zeile halten und ziehen, um die Reihenfolge zu ändern. Sie gilt auch für das Widget.</string>
@@ -98,4 +98,10 @@
     <string name="share_wallet">Wallet teilen</string>
     <string name="share_app">App teilen</string>
     <string name="share_text">Aktien und Krypto verfolge ich mit StocksWatch, für Android und iPhone: %1$s</string>
+    <string name="prices_from">Kurse: %1$s</string>
+    <string name="news">Nachrichten</string>
+    <string name="sources">Kursquellen</string>
+    <string name="sources_info">Kurse von Aktien und Fonds, Wechselkurse, Suche und Nachrichten stammen von Yahoo Finance. Die meisten Kryptokurse stammen von Binance, in USDT, das nahe am US-Dollar liegt. StocksWatch ist mit keinem von beiden verbunden.</string>
+    <string name="new_version">Version %1$s ist verfügbar</string>
+    <string name="download">Herunterladen</string>
 </resources>

@@ -22,6 +22,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
 import java.util.Currency
 import java.util.Locale
 
@@ -33,6 +36,12 @@ object Repo {
     private val _state = MutableStateFlow(AppState())
     val state: StateFlow<AppState> = _state
     private val refreshing = Mutex()
+
+    /** The last refresh could not load everything, so some prices are older. */
+    val failed = MutableStateFlow(false)
+
+    /** A later version that can be downloaded, such as "1.8". */
+    val newVersion = MutableStateFlow<String?>(null)
 
     fun init(context: Context) {
         app = context
@@ -52,10 +61,10 @@ object Repo {
 
     /** Loads the price and exchange rate, without saving the asset. Throws when the price cannot be loaded. */
     suspend fun load(hit: Hit): Asset {
-        val q = Yahoo.latest(hit.symbol, hit.crypto)
+        val q = Prices.latest(hit.symbol, hit.crypto)
         val rates = loadRates(setOf(q.currency, "EUR") - state.value.usdRates.keys)
         update { it.copy(usdRates = it.usdRates + rates) }
-        return Asset(hit.symbol, hit.name, hit.crypto, q.currency, q.price, q.changePct, q.closes)
+        return Asset(hit.symbol, hit.name, hit.crypto, q.currency, q.price, q.changePct, q.closes).with(q)
     }
 
     /** Adds the asset, or replaces the one with the same symbol. */
@@ -122,7 +131,7 @@ object Repo {
         update { s ->
             s.copy(
                 assets = s.assets.map { a ->
-                    quotes[a.symbol]?.let { a.copy(currency = it.currency, price = it.price, changePct = it.changePct, spark = it.closes) } ?: a
+                    quotes[a.symbol]?.let(a::with) ?: a
                 },
                 usdRates = s.usdRates + rates,
                 updatedAt = if (quotes.isEmpty()) s.updatedAt else System.currentTimeMillis(),
@@ -135,7 +144,21 @@ object Repo {
             })
         }
         PricesWidget().updateAll(app)
-        quotes.size == before.assets.size && rates.size == (wanted - "USD").size
+        (quotes.size == before.assets.size && rates.size == (wanted - "USD").size).also { failed.value = !it }
+    }
+
+    /** Nobody updates an app from GitHub, so it asks itself, at most once a day. */
+    suspend fun checkVersion() {
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("versionAt", 0) > 86_400_000) try {
+            val tag = JSONObject(httpGet(RELEASE_API)).getString("tag_name")
+            prefs.edit { putString("version", tag).putLong("versionAt", now) }
+        } catch (e: IOException) { // no network or no public release: ask again when the app opens
+            Log.i("StocksWatch", "No version found: $e")
+        } catch (e: JSONException) {
+            Log.w("StocksWatch", "No version found: $e")
+        }
+        newVersion.value = prefs.getString("version", null)?.takeIf { isNewer(it, BuildConfig.VERSION_NAME) }?.removePrefix("v")
     }
 
     private suspend fun loadRates(currencies: Set<String>) =
@@ -145,7 +168,7 @@ object Repo {
         symbols.map { (symbol, crypto) ->
             async {
                 try {
-                    symbol to Yahoo.latest(symbol, crypto)
+                    symbol to Prices.latest(symbol, crypto)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) { // network or an unexpected reply: keep the last known price

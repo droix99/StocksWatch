@@ -22,7 +22,6 @@ private struct AssetList<Content: View>: View {
     let forWallet: Bool
     @ViewBuilder var content: Content
     @State private var adding = false
-    @State private var failed = false
     private let repo = Repo.shared
 
     var body: some View {
@@ -43,9 +42,8 @@ private struct AssetList<Content: View>: View {
                     Section {
                         VStack(alignment: .leading, spacing: 12) {
                             if !forWallet && repo.state.assets.count > 1 { Text(t("order_hint")) }
-                            if failed { Text(t("refresh_failed")).foregroundStyle(Look.loss) } else if repo.state.updatedAt > 0 {
-                                Text(t("updated", Date(timeIntervalSince1970: Double(repo.state.updatedAt) / 1000).formatted(date: .abbreviated, time: .shortened)))
-                            }
+                            if repo.failed { Text(t("refresh_failed")).foregroundStyle(Look.loss) }
+                            Credit(source: Set(repo.state.assets.map(\.source)).sorted().joined(separator: ", "), updatedAt: repo.state.updatedAt)
                         }
                         .note()
                     }
@@ -56,7 +54,7 @@ private struct AssetList<Content: View>: View {
                 .scrollContentBackground(.hidden)
                 .contentMargins(.top, 4, for: .scrollContent)
                 .contentMargins(.bottom, 80, for: .scrollContent)
-                .refreshable { failed = !(await repo.refresh()) }
+                .refreshable { await repo.refresh() }
                 .overlay(alignment: .bottomTrailing) { addButton.shadow(color: .black.opacity(0.2), radius: 8, y: 3).padding(16) }
             }
         }
@@ -123,6 +121,10 @@ struct WatchScreen: View {
     var body: some View {
         let s = repo.state
         AssetList(title: t("watchlist"), symbol: "chart.line.uptrend.xyaxis", empty: s.assets.isEmpty ? t("empty_watch") : nil, forWallet: false) {
+            if let version = repo.newVersion {
+                Section { Panel(title: t("new_version", version), action: { Link(t("download"), destination: URL(string: downloadURL)!) }) {} }
+                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            }
             if s.assets.count > 1 {
                 Section { Movers(assets: s.assets) { path.append($0) } }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }

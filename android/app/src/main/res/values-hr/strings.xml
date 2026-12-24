@@ -51,7 +51,7 @@
     <string name="author">Autor:</string>
     <string name="understood">Razumijem</string>
     <string name="disclaimer_title">Odricanje od odgovornosti</string>
-    <string name="disclaimer">StocksWatch služi samo za informiranje i nije financijski, investicijski ni porezni savjet. Cijene dolaze s Yahoo Finance i mogu kasniti ili biti netočne. Alarmi mogu kasniti ili zakazati. Prije svake odluke provjeri cijene kod svoje banke ili brokera. Aplikaciju koristiš na vlastitu odgovornost.\n\nPopis, alarmi i količine u novčaniku ostaju na ovom telefonu i u njegovoj Android sigurnosnoj kopiji. Izvoru cijena šalju se samo tvoja pretraživanja i oznake koje pratiš.</string>
+    <string name="disclaimer">StocksWatch služi samo za informiranje i nije financijski, investicijski ni porezni savjet. Cijene dolaze s Yahoo Finance i Binancea te mogu kasniti ili biti netočne. Alarmi mogu kasniti ili zakazati. Prije svake odluke provjeri cijene kod svoje banke ili brokera. Aplikaciju koristiš na vlastitu odgovornost.\n\nPopis, alarmi i količine u novčaniku ostaju na ovom telefonu i u njegovoj Android sigurnosnoj kopiji. Izvorima cijena šalju se samo tvoja pretraživanja i oznake koje pratiš. Jednom dnevno aplikacija na GitHubu provjerava postoji li nova verzija.</string>
     <string name="widget_desc">Tvoje dionice i kripto na jednom mjestu</string>
     <string name="widget_empty">Dodirni i dodaj dionicu ili kripto.</string>
     <string name="order_hint">Zadrži i povuci redak za drugi redoslijed. Isti vrijedi i za widget.</string>
@@ -98,4 +98,10 @@
     <string name="share_wallet">Podijeli novčanik</string>
     <string name="share_app">Podijeli aplikaciju</string>
     <string name="share_text">Dionice i kripto pratim uz StocksWatch, za Android i iPhone: %1$s</string>
+    <string name="prices_from">Cijene: %1$s</string>
+    <string name="news">Vijesti</string>
+    <string name="sources">Izvori cijena</string>
+    <string name="sources_info">Cijene dionica i fondova, tečajevi, pretraživanje i vijesti dolaze s Yahoo Finance. Većina cijena kriptovaluta dolazi s Binancea, u USDT-u, koji je blizu američkom dolaru. StocksWatch nije povezan ni s jednim od njih.</string>
+    <string name="new_version">Dostupna je verzija %1$s</string>
+    <string name="download">Preuzmi</string>
 </resources>

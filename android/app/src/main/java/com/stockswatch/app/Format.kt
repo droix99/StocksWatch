@@ -63,3 +63,12 @@ fun walletSummary(s: AppState, locale: Locale, today: String, sinceBuy: String):
     val parts = sorted.take(5).map { ticker(it) + " " + whole.format(s.value(it)!! / s.total) } + listOfNotNull("+${sorted.size - 5}".takeIf { sorted.size > 5 })
     return change.joinToString(", ") + "\n" + parts.joinToString(", ")
 }
+
+/** Whether the release [tag], such as "v1.10", is later than the version [own]. */
+fun isNewer(tag: String, own: String): Boolean {
+    fun parts(s: String): List<Int>? = s.removePrefix("v").split('.').map { it.toIntOrNull() ?: return null }
+    val a = parts(tag) ?: return false
+    val b = parts(own) ?: return false
+    for (i in 0 until maxOf(a.size, b.size)) a.getOrElse(i) { 0 }.compareTo(b.getOrElse(i) { 0 }).let { if (it != 0) return it > 0 }
+    return false
+}

@@ -18,7 +18,12 @@ data class Asset(
     /** Average price paid for one unit, 0 when not given. It stays in the currency it was typed in. */
     val cost: Double = 0.0,
     val costCurrency: String = "USD",
+    /** Where the price came from and when, 0 when not known. */
+    val source: String = Yahoo.NAME,
+    val updatedAt: Long = 0,
 ) {
+    fun with(q: Quote) = copy(currency = q.currency, price = q.price, changePct = q.changePct, spark = q.closes, source = q.source, updatedAt = System.currentTimeMillis())
+
     /** The price the change is measured from: the previous close, or 24 h ago for crypto. */
     val before get() = price / (1 + changePct / 100)
 }
@@ -103,6 +108,7 @@ data class AppState(
             JSONObject().put("symbol", it.symbol).put("name", it.name).put("crypto", it.crypto)
                 .put("currency", it.currency).put("price", it.price).put("changePct", it.changePct)
                 .put("spark", JSONArray(it.spark)).put("qty", it.qty).put("cost", it.cost).put("costCurrency", it.costCurrency)
+                .put("source", it.source).put("updatedAt", it.updatedAt)
         }))
         .put("alerts", JSONArray(alerts.map {
             JSONObject().put("id", it.id).put("symbol", it.symbol).put("above", it.above)
@@ -123,6 +129,7 @@ data class AppState(
                         a.getDouble("price"), a.getDouble("changePct"),
                         List(spark.length()) { spark.getDouble(it) }, a.getDouble("qty"),
                         a.optDouble("cost", 0.0), a.optString("costCurrency", "USD"),
+                        a.optString("source", Yahoo.NAME), a.optLong("updatedAt"),
                     )
                 },
                 alerts = o.getJSONArray("alerts").objects().map {

@@ -14,6 +14,9 @@ struct Asset: Codable, Equatable, Identifiable {
     /// Average price paid for one unit, 0 when not given. It stays in the currency it was typed in.
     var cost = 0.0
     var costCurrency = "USD"
+    /// Where the price came from and when, in milliseconds since 1970, 0 when not known.
+    var source = Yahoo.name
+    var updatedAt: Int64 = 0
 
     var id: String { symbol }
     /// The price the change is measured from: the previous close, or 24 h ago for crypto.
@@ -110,6 +113,8 @@ extension Asset {
         qty = try c.value(.qty, 0)
         cost = try c.value(.cost, 0)
         costCurrency = try c.value(.costCurrency, "USD")
+        source = try c.value(.source, Yahoo.name)
+        updatedAt = try c.value(.updatedAt, 0)
     }
 }
 
@@ -172,14 +177,17 @@ extension AppState {
 extension AppState {
     /// Takes over fresh prices and exchange rates; what could not be loaded keeps its last known value.
     mutating func apply(_ quotes: [String: Quote], _ rates: [String: Double]) {
+        let now = Int64(Date.now.timeIntervalSince1970 * 1000)
         for i in assets.indices {
             guard let q = quotes[assets[i].symbol] else { continue }
             assets[i].currency = q.currency
             assets[i].price = q.price
             assets[i].changePct = q.changePct
             assets[i].spark = q.candles.map(\.close)
+            assets[i].source = q.source
+            assets[i].updatedAt = now
         }
         usdRates.merge(rates) { $1 }
-        if !quotes.isEmpty { updatedAt = Int64(Date.now.timeIntervalSince1970 * 1000) }
+        if !quotes.isEmpty { updatedAt = now }
     }
 }

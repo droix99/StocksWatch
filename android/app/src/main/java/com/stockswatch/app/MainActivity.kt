@@ -28,6 +28,7 @@ class MainActivity : AppCompatActivity() { // AppCompat brings the in-app langua
         setContent { AppTheme { AppScreen(openSymbol) { openSymbol = it } } }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { Repo.checkVersion() }
                 Repo.state.map { it.appSeconds }.distinctUntilChanged().collectLatest { seconds ->
                     while (true) {
                         Repo.refresh()

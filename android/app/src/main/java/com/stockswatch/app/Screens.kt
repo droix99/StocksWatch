@@ -123,6 +123,7 @@ import kotlin.math.abs
 const val COFFEE_URL = "https://buymeacoffee.com/zgr0sf6qzi"
 const val AUTHOR_URL = "https://www.linkedin.com/in/matejbudja"
 const val DOWNLOAD_URL = "https://github.com/droix99/StocksWatch/releases/latest"
+const val RELEASE_API = "https://api.github.com/repos/droix99/StocksWatch/releases/latest"
 
 /** Stands in for amounts and quantities while they are hidden. */
 private const val HIDDEN = "•••"
@@ -213,7 +214,7 @@ private fun Modifier.grouped(i: Int, last: Int, color: Color = MaterialTheme.col
 private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets: List<Asset>, movable: Boolean = false, row: @Composable (Asset) -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    val failed by Repo.failed.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     var dragged by remember { mutableStateOf<String?>(null) }
     var fingerY by remember { mutableFloatStateOf(0f) }
@@ -247,7 +248,7 @@ private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets
             Repo.move(key, over.key as String)
         }
     }
-    PullToRefreshBox(busy, { scope.launch { busy = true; try { failed = !Repo.refresh() } finally { busy = false } } }, Modifier.fillMaxSize()) {
+    PullToRefreshBox(busy, { scope.launch { busy = true; try { Repo.refresh() } finally { busy = false } } }, Modifier.fillMaxSize()) {
         LazyColumn(if (movable) Modifier.fillMaxSize().then(drag) else Modifier.fillMaxSize(), list, PaddingValues(bottom = 96.dp), userScrollEnabled = dragged == null) {
             item { top() }
             items(assets, { it.symbol }) {
@@ -262,23 +263,37 @@ private fun RefreshableList(state: AppState, top: @Composable () -> Unit, assets
                 }
             }
             item {
-                val context = LocalContext.current
-                val stamp = Date(state.updatedAt)
                 if (movable && assets.size > 1) Text(
                     stringResource(R.string.order_hint), Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    if (failed) stringResource(R.string.refresh_failed)
-                    else if (state.updatedAt == 0L) ""
-                    else stringResource(R.string.updated, DateFormat.getMediumDateFormat(context).format(stamp) + " " + DateFormat.getTimeFormat(context).format(stamp)),
-                    Modifier.fillMaxWidth().padding(20.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                    if (failed) Text(stringResource(R.string.refresh_failed), Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Credit(assets.map { it.source }.distinct().sorted().joinToString(), state.updatedAt)
+                }
             }
         }
     }
+}
+
+/** Names the source of the prices and their age. */
+@Composable
+private fun Credit(source: String, updatedAt: Long, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val stamp = Date(updatedAt)
+    Text(
+        stringResource(R.string.prices_from, source) + if (updatedAt == 0L) "" else
+            "\n" + stringResource(R.string.updated, DateFormat.getMediumDateFormat(context).format(stamp) + " " + DateFormat.getTimeFormat(context).format(stamp)),
+        modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Shown while a later version waits on GitHub. */
+@Composable
+private fun NewVersion() {
+    val version by Repo.newVersion.collectAsStateWithLifecycle()
+    val links = LocalUriHandler.current
+    version?.let { Panel(stringResource(R.string.new_version, it), { TextButton({ links.openUri(DOWNLOAD_URL) }) { Text(stringResource(R.string.download)) } }) {} }
 }
 
 @Composable
@@ -288,7 +303,7 @@ private fun WatchScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) -> 
     val locale = currentLocale()
     val up = stringResource(R.string.move_up)
     val down = stringResource(R.string.move_down)
-    RefreshableList(state, { if (state.assets.size > 1) Movers(state.assets, onOpen) }, state.assets, movable = true) { a ->
+    RefreshableList(state, { NewVersion(); if (state.assets.size > 1) Movers(state.assets, onOpen) }, state.assets, movable = true) { a ->
         val i = state.assets.indexOf(a)
         // The same reordering for TalkBack, where dragging is not practical.
         val moves = listOf(up to i - 1, down to i + 1).mapNotNull { (label, to) ->
@@ -587,7 +602,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
     LaunchedEffect(range, state.updatedAt) { // follows every price refresh, the old chart stays until the new one is here
         failed = false
         try {
-            loaded = range to Yahoo.chart(a.symbol, a.crypto, range)
+            loaded = range to Prices.chart(a.symbol, a.crypto, range)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -666,6 +681,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                     else CircularProgressIndicator()
                 }
                 Segments(Range.entries.map { Option(it, stringResource(it.label)) }, range, Modifier.fillMaxWidth().padding(top = 16.dp), stretch = true) { range = it }
+                Credit(a.source, if (a.updatedAt > 0) a.updatedAt else state.updatedAt, Modifier.padding(top = 12.dp))
             }
 
             val quote = chart?.second
@@ -673,6 +689,9 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                 if (shown != Range.Year) RangeMeter(stringResource(period(shown)), own(minOf(a.price, quote.candles.minOf { it.low })), own(maxOf(a.price, quote.candles.maxOf { it.high })), price, ::show)
                 RangeMeter(stringResource(R.string.year_range), own(minOf(a.price, quote.yearLow ?: a.price)), own(maxOf(a.price, quote.yearHigh ?: a.price)), price, ::show)
             }
+
+            val links = LocalUriHandler.current
+            Panel(stringResource(R.string.news), { TextButton({ links.openUri(Yahoo.newsUrl(a.symbol)) }) { Text(Yahoo.NAME) } }) {}
 
             Panel(stringResource(R.string.alerts), { TextButton({ dialog = "alert" }) { Text(stringResource(R.string.add_alert)) } }) {
                 alerts.forEach { al ->
@@ -836,6 +855,13 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
     Panel(stringResource(R.string.share_app), { ShareButton(stringResource(R.string.share_app), stringResource(R.string.share_text, DOWNLOAD_URL)) }) {}
 
     val links = LocalUriHandler.current
+    Panel(stringResource(R.string.sources)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton({ links.openUri(Yahoo.HOME) }, Modifier.weight(1f)) { Text(Yahoo.NAME, maxLines = 1) }
+            FilledTonalButton({ links.openUri("https://www.binance.com/") }, Modifier.weight(1f)) { Text(Binance.NAME, maxLines = 1) }
+        }
+        Text(stringResource(R.string.sources_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     Surface({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
         Row(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             AppIcon(R.drawable.ic_coffee, null, Modifier.size(28.dp))

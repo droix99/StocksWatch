@@ -28,6 +28,13 @@ struct SettingsScreen: View {
                             ShareLink(item: t("share_text", downloadURL)) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }
                                 .accessibilityLabel(t("share_app"))
                         }) {}
+                        Panel(title: t("sources")) {
+                            HStack(spacing: 8) {
+                                source(Yahoo.name, Yahoo.home)
+                                source(Binance.name, "https://www.binance.com/")
+                            }
+                            Text(t("sources_info")).note()
+                        }
                         Link(destination: URL(string: "https://buymeacoffee.com/zgr0sf6qzi")!) {
                             HStack(spacing: 16) {
                                 Image(systemName: "cup.and.saucer.fill").font(.title2)
@@ -72,6 +79,10 @@ struct SettingsScreen: View {
     private var language: String {
         let code = Bundle.main.preferredLocalizations.first ?? "en"
         return Locale(identifier: code).localizedString(forLanguageCode: code)?.localizedCapitalized ?? code
+    }
+
+    private func source(_ name: String, _ address: String) -> some View {
+        Link(destination: URL(string: address)!) { Text(name).fontWeight(.semibold).foregroundStyle(Look.text).frame(maxWidth: .infinity, minHeight: 44).background(Look.fill, in: .rect(cornerRadius: 12)) }
     }
 
     private func choice(_ title: String, _ options: [(Int, String)], _ selected: Int, _ onSelect: @escaping (Int) -> Void) -> some View {

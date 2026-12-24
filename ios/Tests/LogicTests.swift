@@ -150,6 +150,23 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(hits, [Hit(symbol: "BTC-USD", name: "Bitcoin", crypto: true, exchange: "CCC"), Hit(symbol: "X", name: "X", crypto: false, exchange: "")])
     }
 
+    func testOnlyKnownCoinsComeFromBinance() throws {
+        XCTAssertEqual(Binance.pair("BTC-USD"), "BTCUSDT")
+        XCTAssertEqual(Binance.pair("SUI20947-USD"), "SUIUSDT")
+        for other in ["SUI-USD", "BTC-EUR", "BTC"] { XCTAssertNil(Binance.pair(other), other) } // SUI-USD is another coin with the same ticker
+        let q = try parseKlines(Data(#"[[1000000,"100.0","130.0","90.0","120.0","5",1299999],[1300000,"120.0","126.0","110.0","125.0","5",1599999]]"#.utf8))
+        XCTAssertEqual(q.price, 125, accuracy: 1e-9)
+        XCTAssertEqual(q.changePct, 25, accuracy: 1e-9)
+        XCTAssertEqual(q.candles, [Candle(time: 1000, open: 100, high: 130, low: 90, close: 120), Candle(time: 1300, open: 120, high: 126, low: 110, close: 125)])
+        XCTAssertEqual(q.source, "Binance")
+        XCTAssertThrowsError(try parseKlines(Data(#"{"code":-1121,"msg":"Invalid symbol."}"#.utf8)))
+    }
+
+    func testComparesVersionsAsNumbers() {
+        for (tag, own) in [("v1.10", "1.9"), ("v2.0", "1.7"), ("v1.7.1", "1.7")] { XCTAssertTrue(isNewer(tag, than: own), tag) }
+        for tag in ["v1.7", "v1.7.0", "v1.6", "latest", ""] { XCTAssertFalse(isNewer(tag, than: "1.7"), tag) }
+    }
+
     func testParsesNumbersFromAnyKeyboard() {
         for (text, value) in ["0,5": 0.5, "0.5": 0.5, "1.234,56": 1234.56, "1,234.56": 1234.56, "1,234,567": 1_234_567, "1 000": 1000, "5.": 5, ",5": 0.5] {
             XCTAssertEqual(parseNumber(text) ?? .nan, value, accuracy: 1e-9, text)
@@ -170,11 +187,12 @@ final class LogicTests: XCTestCase {
     /// The only test that uses the network. A server on GitHub can be refused, which says nothing about the app.
     func testRealSourceStillAnswersAsExpected() async throws {
         do {
-            let q = try await Yahoo.latest("BTC-USD", crypto: true)
-            XCTAssertEqual(q.currency, "USD")
-            XCTAssertGreaterThan(q.price, 0)
-            XCTAssertGreaterThan(q.candles.count, 10)
-        } catch is URLError { throw XCTSkip("Yahoo did not answer") }
+            for q in [try await Yahoo.latest("BTC-USD", crypto: true), try await Binance.chart("BTCUSDT", .week)] {
+                XCTAssertEqual(q.currency, "USD")
+                XCTAssertGreaterThan(q.price, 0)
+                XCTAssertGreaterThan(q.candles.count, 10)
+            }
+        } catch is URLError { throw XCTSkip("A source did not answer") }
     }
 
     /// Pictures of the widget to look at; every theme choice against both looks of the phone.

@@ -37,6 +37,21 @@ struct Panel<Action: View, Content: View>: View {
     }
 }
 
+/// Names the source of the prices and their age.
+struct Credit: View {
+    let source: String
+    let updatedAt: Int64
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(t("prices_from", source))
+            if updatedAt > 0 { Text(t("updated", Date(timeIntervalSince1970: Double(updatedAt) / 1000).formatted(date: .abbreviated, time: .shortened))) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .note()
+    }
+}
+
 extension Panel where Action == EmptyView {
     init(title: String, @ViewBuilder content: () -> Content) { self.init(title: title, action: { EmptyView() }, content: content) }
 }

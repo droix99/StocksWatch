@@ -1,11 +1,7 @@
 package com.stockswatch.app
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 
 data class Hit(val symbol: String, val name: String, val crypto: Boolean, val exchange: String)
@@ -16,6 +12,7 @@ data class Quote(
     val yearLow: Double? = null, val yearHigh: Double? = null,
     /** When the price was set, in seconds of the exchange's own clock, so that dividing by a day gives the trading day. */
     val time: Long = 0,
+    val source: String = Yahoo.NAME,
 ) {
     val closes get() = candles.map { it.close }
 }
@@ -30,10 +27,10 @@ enum class Range(val label: Int, val query: String, val step: Long) {
 
 // shortcut: unofficial Yahoo Finance endpoint without a key or guarantee, move to a licensed feed before a commercial release
 object Yahoo {
-    private val io = Dispatchers.IO.limitedParallelism(6)
+    const val NAME = "Yahoo Finance"
+    const val HOME = "https://finance.yahoo.com/"
     private val hosts = listOf("query1", "query2")
 
-    /** The latest price with a coarse day of prices, light enough to ask for often. */
     suspend fun latest(symbol: String, crypto: Boolean) = load(symbol, crypto, day = true, "range=1d&interval=15m")
 
     suspend fun chart(symbol: String, crypto: Boolean, range: Range) = load(symbol, crypto, range == Range.Day, range.query)
@@ -48,22 +45,17 @@ object Yahoo {
     suspend fun search(text: String): List<Hit> =
         parseSearch(get("/v1/finance/search?q=${enc(text)}&quotesCount=15&newsCount=0"))
 
+    fun newsUrl(symbol: String) = "${HOME}quote/${enc(symbol)}/news/"
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
-    private suspend fun get(path: String): String = withContext(io) {
+    private suspend fun get(path: String): String {
         var error: IOException? = null
         for (host in hosts) {
-            val c = URL("https://$host.finance.yahoo.com$path").openConnection() as HttpURLConnection
             try {
-                c.connectTimeout = 10_000
-                c.readTimeout = 10_000
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
-                if (c.responseCode == 200) return@withContext c.inputStream.bufferedReader().readText()
-                error = IOException("HTTP ${c.responseCode}")
+                return httpGet("https://$host.finance.yahoo.com$path")
             } catch (e: IOException) {
                 error = e
-            } finally {
-                c.disconnect()
             }
         }
         throw error!!
