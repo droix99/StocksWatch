@@ -1,6 +1,17 @@
 ** TEST FAILED **
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:119:19: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:124:35: error: cannot infer key path type from context; consider explicitly specifying a root type
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:124:58: error: cannot infer key path type from context; consider explicitly specifying a root type
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:125:35: error: cannot infer key path type from context; consider explicitly specifying a root type
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:125:57: error: cannot infer key path type from context; consider explicitly specifying a root type
+/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:158: error: -[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts] : XCTAssertTrue failed
+Test Case '-[StocksWatchTests.LogicTests testAlertsFireOnlyWhenReachedFreshAndArmed]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testAxisStepsAreRound]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDailyMoveFiresOncePerTradingDay]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (0.882 seconds).
+Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' failed (0.311 seconds).
+Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.007 seconds).
+Test Case '-[StocksWatchTests.LogicTests testMergesCandlesWithoutLosingTheExtremes]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesChart]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesNumbersFromAnyKeyboard]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testProfitUsesTheCurrencyOfThePurchase]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testReadsFilesFromAndroid]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' passed (0.194 seconds).
+Test Case '-[StocksWatchUITests.TourTests testTour]' passed (125.653 seconds).
