@@ -6,6 +6,10 @@ A simple, clean app for following stocks and crypto on Android and iPhone. No ac
 
 **[Download the latest version](https://github.com/droix99/StocksWatch/releases/latest)**: the APK for Android, the IPA for iPhone.
 
+![Watchlist, candle chart, wallet and dark theme on Android](docs/screenshots.png)
+
+The amounts in the wallet are made up.
+
 ## What it does
 
 - **Watchlist** of stocks, ETFs and crypto, with small charts and an order you set by dragging

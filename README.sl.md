@@ -6,6 +6,10 @@ Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim 
 
 **[Prenesi zadnjo različico](https://github.com/droix99/StocksWatch/releases/latest)**: APK za Android, IPA za iPhone.
 
+![Seznam, svečni graf, denarnica in temna tema v Androidu, v angleščini](docs/screenshots.png)
+
+Zneski v denarnici so izmišljeni.
+
 Cene delnic, tečaji in iskanje so iz vira [Yahoo Finance](https://finance.yahoo.com/), večina cen kriptovalut pa z [Binance](https://www.binance.com/). Aplikacija ob ceni navede vir. StocksWatch z njima ni povezan. Na strani sredstva je povezava do novic na Yahoo Finance.
 
 V denarnici oko skrije zneske in pusti odstotke. Deliš lahko denarnico, samo v odstotkih, ali aplikacijo.
