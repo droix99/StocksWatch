@@ -24,7 +24,7 @@
     <string name="rate_missing">Algunos activos no se incluyen porque su tipo de cambio no está disponible.</string>
     <string name="quantity">Cantidad que tienes</string>
     <string name="add_quantity">Añadir cantidad</string>
-    <string name="edit_quantity">Cambiar cantidad</string>
+    <string name="edit_quantity">Editar</string>
     <string name="range_day">1D</string>
     <string name="range_week">1S</string>
     <string name="range_month">1M</string>
@@ -38,7 +38,7 @@
     <string name="rises_to">Cuando suba a %1$s</string>
     <string name="falls_to">Cuando baje a %1$s</string>
     <string name="reached">Alcanzado</string>
-    <string name="alert_info">Los precios se comprueban en segundo plano cada %1$s aproximadamente, así que una alerta puede llegar tarde. Cada alerta salta una vez.</string>
+    <string name="alert_info">Los precios se comprueban en segundo plano cada %1$s aproximadamente, así que una alerta puede llegar tarde. Un precio objetivo salta una vez, una variación diaria como máximo una vez al día.</string>
     <string name="notif_rose">Subió a tu objetivo de %1$s. Ahora %2$s.</string>
     <string name="notif_fell">Bajó a tu objetivo de %1$s. Ahora %2$s.</string>
     <string name="notif_off">Las notificaciones están desactivadas, así que no recibirás alertas.</string>
@@ -76,4 +76,21 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="today">hoy</string>
+    <string name="since_buy">desde la compra</string>
+    <string name="cost">Precio medio de compra (opcional)</string>
+    <string name="cost_at">compra a %1$s</string>
+    <string name="cost_missing">La ganancia abarca %1$d de %2$d activos, los demás no tienen precio de compra.</string>
+    <string name="daily_move">Variación diaria</string>
+    <string name="move_by">Variación diaria de %1$s o más</string>
+    <string name="now_at">Ahora %1$s</string>
+    <string name="notif_move">Variación %1$s (%2$s). Ahora %3$s.</string>
+    <string name="data_title">Tus datos</string>
+    <string name="export">Exportar</string>
+    <string name="import_file">Importar</string>
+    <string name="data_info">Guarda la lista, las alertas, la cartera y los ajustes en un archivo o cárgalos en otro teléfono. El archivo no está cifrado y contiene las cantidades de tu cartera.</string>
+    <string name="import_title">¿Reemplazar los datos?</string>
+    <string name="import_text">Se reemplazarán la lista, las alertas, la cartera y los ajustes actuales. En el archivo: activos %1$d, alertas %2$d.</string>
+    <string name="exported">Guardado</string>
+    <string name="data_failed">No se pudo leer o guardar el archivo.</string>
 </resources>

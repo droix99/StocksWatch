@@ -2,6 +2,7 @@ package com.stockswatch.app
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.util.Log
 import androidx.core.content.edit
 import androidx.glance.appwidget.updateAll
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.Currency
 import java.util.Locale
 
@@ -62,8 +64,9 @@ object Repo {
         s.copy(assets = if (known) s.assets.map { if (it.symbol == asset.symbol) asset else it } else s.assets + asset)
     }
 
-    fun setQty(symbol: String, qty: Double) =
-        update { s -> s.copy(assets = s.assets.map { if (it.symbol == symbol) it.copy(qty = qty) else it }) }
+    /** Saves only the amount and the price paid, the market price can be newer than the one in [a]. */
+    fun setHolding(a: Asset) =
+        update { s -> s.copy(assets = s.assets.map { if (it.symbol == a.symbol) it.copy(qty = a.qty, cost = a.cost, costCurrency = a.costCurrency) else it }) }
 
     fun remove(symbol: String) =
         update { s -> s.copy(assets = s.assets.filter { it.symbol != symbol }, alerts = s.alerts.filter { it.symbol != symbol }) }
@@ -80,10 +83,33 @@ object Repo {
         applyTheme(app, theme)
     }
 
-    fun addAlert(symbol: String, above: Boolean, target: Double) =
-        update { it.copy(alerts = it.alerts + Alert(System.currentTimeMillis(), symbol, above, target, it.display)) }
+    fun addAlert(symbol: String, above: Boolean, target: Double, daily: Boolean) =
+        update { it.copy(alerts = it.alerts + Alert(System.currentTimeMillis(), symbol, above, target, it.display, daily = daily)) }
 
     fun removeAlert(id: Long) = update { s -> s.copy(alerts = s.alerts.filter { it.id != id }) }
+
+    /** Throws when the file cannot be written. */
+    suspend fun export(file: Uri) = withContext(Dispatchers.IO) {
+        app.contentResolver.openOutputStream(file, "wt")!!.use { it.write(state.value.toJson().toByteArray()) }
+    }
+
+    /** Throws when it is not a file from [export]. Nothing is changed yet. */
+    suspend fun read(file: Uri): AppState = withContext(Dispatchers.IO) {
+        val text = CharArray(5_000_000) // far more than any real list, but a wrongly picked video must not fill the memory
+        var size = 0
+        app.contentResolver.openInputStream(file)!!.bufferedReader().use {
+            while (size < text.size) size += it.read(text, size, text.size - size).takeIf { n -> n > 0 } ?: break
+        }
+        require(size < text.size)
+        AppState.fromFile(String(text, 0, size))
+    }
+
+    fun restore(saved: AppState) {
+        update { saved.copy(disclaimerSeen = it.disclaimerSeen) }
+        applyTheme(app, saved.appTheme)
+        schedulePrices(app, saved.backgroundMinutes, ExistingPeriodicWorkPolicy.UPDATE)
+        scope.launch { refresh() }
+    }
 
     /** Fetches all prices, sends due alerts and redraws the widget. False if anything could not be loaded. */
     suspend fun refresh(): Boolean = refreshing.withLock {
@@ -102,8 +128,12 @@ object Repo {
                 updatedAt = if (quotes.isEmpty()) s.updatedAt else System.currentTimeMillis(),
             )
         }
-        val sent = state.value.let { s -> s.dueAlerts(quotes.keys).filter { notifyAlert(app, s, it) } }.map { it.id }
-        if (sent.isNotEmpty()) update { s -> s.copy(alerts = s.alerts.map { if (it.id in sent) it.copy(triggered = true) else it }) }
+        val sent = state.value.let { s -> s.dueAlerts(quotes.mapValues { it.value.time }).filter { notifyAlert(app, s, it) } }.map { it.id }
+        if (sent.isNotEmpty()) update { s ->
+            s.copy(alerts = s.alerts.map {
+                if (it.id !in sent) it else if (it.daily) it.copy(firedAt = quotes.getValue(it.symbol).time.coerceAtLeast(1)) else it.copy(triggered = true)
+            })
+        }
         PricesWidget().updateAll(app)
         quotes.size == before.assets.size && rates.size == (wanted - "USD").size
     }

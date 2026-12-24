@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +19,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +50,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -362,6 +366,7 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     val locale = currentLocale()
     val total = state.total
     val change = total - state.totalBefore
+    val bought = state.holdings.filter { state.profit(it) != null }
     val sorted = state.holdings.sortedByDescending { state.value(it) ?: 0.0 }
     val largest = sorted.take(shares.size).map { it.symbol }
     val keys = state.assets.map { it.symbol }.filter { it in largest }.zip(shares).toMap() // by list order, so a price move does not swap colors
@@ -371,15 +376,13 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
             Text(stringResource(R.string.total), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("≈ " + money(total, state.display, locale), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = 38.sp))
             if (total > 0) {
-                val pct = change / state.totalBefore * 100
-                Row(Modifier.padding(bottom = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    ChangePill(percent(pct, locale), pct, MaterialTheme.typography.labelLarge)
-                    Text(signedMoney(change, state.display, locale, total), style = MaterialTheme.typography.bodyMedium)
-                }
-                Row(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape), Arrangement.spacedBy(2.dp)) {
+                Gain(change, state.totalBefore, state.display, stringResource(R.string.today))
+                if (bought.isNotEmpty()) Gain(bought.sumOf { state.profit(it)!! }, bought.sumOf { state.paid(it)!! }, state.display, stringResource(R.string.since_buy))
+                Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(10.dp).clip(CircleShape), Arrangement.spacedBy(2.dp)) {
                     sorted.filter { part(it) > 0.004 }.forEach { Spacer(Modifier.weight(part(it).toFloat()).fillMaxHeight().background(keys[it.symbol] ?: Color.Gray)) }
                 }
             }
+            if (bought.isNotEmpty() && bought.size < state.holdings.size) Text(stringResource(R.string.cost_missing, bought.size, state.holdings.size), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (state.holdings.any { state.value(it) == null }) Text(stringResource(R.string.rate_missing), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -387,9 +390,30 @@ private fun WalletScreen(state: AppState, onAdd: () -> Unit, onOpen: (String) ->
     RefreshableList(state, top, sorted) { a ->
         AssetRow(
             a, state.value(a)?.let { money(it, state.display, locale) } ?: "–", key = keys[a.symbol] ?: Color.Gray,
-            left = { Subtitle(quantity(a.qty, locale) + " × " + (state.price(a)?.let { money(it, state.display, locale) } ?: "–")) },
+            left = {
+                Subtitle(quantity(a.qty, locale) + " × " + (state.price(a)?.let { money(it, state.display, locale) } ?: "–"))
+                state.profit(a)?.let {
+                    val pct = it / state.paid(a)!! * 100
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { // with a large font the percent moves below, a number never breaks
+                        listOf(signedMoney(it, state.display, locale, state.value(a)!!), "(" + percent(pct, locale, 1) + ")").forEach { part ->
+                            Text(part, color = trendColor(pct), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 12.sp))
+                        }
+                    }
+                }
+            },
             middle = { Text(whole.format(part(a)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         ) { onOpen(a.symbol) }
+    }
+}
+
+/** A change in percent and money, with what it is measured from at the end. */
+@Composable
+private fun Gain(amount: Double, from: Double, currency: String, label: String) {
+    val pct = amount / from * 100
+    Row(Modifier.padding(vertical = 2.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        ChangePill(percent(pct, currentLocale()), pct, MaterialTheme.typography.labelLarge)
+        Text(signedMoney(amount, currency, currentLocale(), from), style = MaterialTheme.typography.bodyMedium)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
     }
 }
 
@@ -480,22 +504,42 @@ private fun SearchScreen(state: AppState, forWallet: Boolean, onClose: () -> Uni
         }
     }
     pending?.let { a ->
-        QuantityDialog(state, a, { pending = null }) { qty ->
-            if (qty > 0 || a.symbol in owned) Repo.put(a.copy(qty = qty))
+        QuantityDialog(state, a, { pending = null }) {
+            if (it.qty > 0 || a.symbol in owned) Repo.put(it)
             pending = null
             onClose()
         }
     }
 }
 
+/** Asks how much is owned and, if known, what was paid. */
 @Composable
-private fun QuantityDialog(state: AppState, a: Asset, onDismiss: () -> Unit, onSave: (Double) -> Unit) {
+private fun QuantityDialog(state: AppState, a: Asset, onDismiss: () -> Unit, onSave: (Asset) -> Unit) {
     val locale = currentLocale()
-    NumberDialog(
-        title = a.name, label = stringResource(R.string.quantity), initial = if (a.qty > 0) plain(a.qty) else "", suffix = ticker(a),
-        preview = { q -> quantity(q, locale) + " " + ticker(a) + (state.price(a)?.let { " ≈ " + money(it * q, state.display, locale) } ?: "") },
-        onDismiss = onDismiss, onSave = onSave,
+    var qty by rememberSaveable { mutableStateOf(if (a.qty > 0) plain(a.qty) else "") }
+    var cost by rememberSaveable { mutableStateOf(if (a.cost > 0) plain(a.cost) else "") }
+    val focus = remember { FocusRequester() }
+    val currency = if (a.cost > 0) a.costCurrency else state.display // a saved price is never converted behind the user's back
+    val owned = parseNumber(qty)
+    val paid = if (cost.isBlank()) 0.0 else parseNumber(cost)
+    val result = if (owned == null || paid == null) null else a.copy(qty = owned, cost = if (owned > 0) paid else 0.0, costCurrency = currency)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(a.name) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                NumberField(qty, { qty = it }, stringResource(R.string.quantity), ticker(a), Modifier.focusRequester(focus))
+                NumberField(cost, { cost = it }, stringResource(R.string.cost), currency)
+                if (result != null) {
+                    Text(quantity(result.qty, locale) + " " + ticker(a) + (state.value(result)?.let { " ≈ " + money(it, state.display, locale) } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (result.qty > 0) state.profit(result)?.let { Gain(it, state.paid(result)!!, state.display, stringResource(R.string.since_buy)) }
+                }
+            }
+        },
+        confirmButton = { TextButton({ onSave(result!!) }, enabled = result != null) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 @Composable
@@ -551,6 +595,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
         }
         return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(Date(seconds * 1000))
     }
+    fun moveOf(pct: Double) = "±" + quantity(pct, locale) + " %"
     fun period(r: Range) = if (r == Range.Day && a.crypto) R.string.last_24h else r.label
 
     Scaffold(topBar = {
@@ -591,7 +636,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                     if (data != null) {
                         val desc = stringResource(R.string.chart_desc, show(data.minOf { it.low }), show(data.maxOf { it.high }))
                         PriceChart(
-                            data, state.candles, base, alerts.filter { !it.triggered }.mapNotNull { state.convert(it.target, it.currency, currency) },
+                            data, state.candles, base, alerts.filter { !it.triggered && !it.daily }.mapNotNull { state.convert(it.target, it.currency, currency) },
                             revealKey = shown to state.candles, time = { time(it, false) }, selected = selected.takeIf { at != null }, onSelect = { selected = it },
                             modifier = Modifier.fillMaxSize().alpha(if (shown == range) 1f else 0.4f).semantics { contentDescription = desc },
                         )
@@ -612,22 +657,24 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(if (al.above) R.string.rises_to else R.string.falls_to, money(al.target, al.currency, locale)))
+                            Text(if (al.daily) stringResource(R.string.move_by, moveOf(al.target)) else stringResource(if (al.above) R.string.rises_to else R.string.falls_to, money(al.target, al.currency, locale)))
                             val now = state.price(a, al.currency)
-                            if (al.triggered) Text(stringResource(R.string.reached), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            if (al.daily) Subtitle(stringResource(R.string.now_at, percent(a.changePct, locale)))
+                            else if (al.triggered) Text(stringResource(R.string.reached), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             else if (now != null) Subtitle(stringResource(R.string.to_target, percent((al.target / now - 1) * 100, locale, 1)))
                         }
                         IconButton({ Repo.removeAlert(al.id) }) { AppIcon(R.drawable.ic_delete, stringResource(R.string.delete), Modifier.size(20.dp)) }
                     }
                 }
                 if (alerts.isNotEmpty()) NotificationsOff()
-                Text(stringResource(R.string.alert_info, "${state.backgroundMinutes} min"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.alert_info, "${state.backgroundMinutes} min"), Modifier.padding(top = if (alerts.isEmpty()) 0.dp else 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Panel(stringResource(R.string.wallet), { TextButton({ dialog = "qty" }) { Text(stringResource(if (a.qty > 0) R.string.edit_quantity else R.string.add_quantity)) } }) {
                 if (a.qty > 0) {
                     Text("≈ " + show(price * a.qty), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Subtitle(quantity(a.qty, locale) + " " + ticker(a))
+                    Subtitle(quantity(a.qty, locale) + " " + ticker(a) + if (a.cost > 0) " · " + stringResource(R.string.cost_at, money(a.cost, a.costCurrency, locale)) else "")
+                    state.profit(a)?.let { Spacer(Modifier.height(8.dp)); Gain(it, state.paid(a)!!, state.display, stringResource(R.string.since_buy)) }
                 }
             }
         }
@@ -641,21 +688,24 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
             confirmButton = { TextButton({ Repo.remove(a.symbol); onClose() }) { Text(stringResource(R.string.delete)) } },
             dismissButton = { TextButton({ dialog = "" }) { Text(stringResource(R.string.cancel)) } },
         )
-        "qty" -> QuantityDialog(state, a, { dialog = "" }) { Repo.setQty(a.symbol, it); dialog = "" }
-        "alert" -> {
+        "qty" -> QuantityDialog(state, a, { dialog = "" }) { Repo.setHolding(it); dialog = "" }
+        "alert", "move" -> {
             val now = state.price(a)
+            val daily = dialog == "move"
             NumberDialog(
-                title = stringResource(R.string.add_alert), label = stringResource(R.string.target), suffix = state.display,
-                quick = if (now == null) emptyList() else listOf(-10, -5, 5, 10).map { p ->
+                title = stringResource(R.string.add_alert), label = stringResource(if (daily) R.string.daily_move else R.string.target), suffix = if (daily) "%" else state.display,
+                top = { Segments(listOf(Option("alert", stringResource(R.string.target)), Option("move", stringResource(R.string.daily_move))), dialog, Modifier.fillMaxWidth().padding(bottom = 12.dp), stretch = true) { dialog = it } },
+                quick = if (daily) listOf("3", "5", "10", "20").map { "$it %" to it } else if (now == null) emptyList() else listOf(-10, -5, 5, 10).map { p ->
                     percent(p.toDouble(), locale, 0) to BigDecimal(now * (1 + p / 100.0)).round(MathContext(5)).stripTrailingZeros().toPlainString()
                 },
                 preview = { t ->
-                    if (now == null || t <= 0 || t == now) null
+                    if (daily) { if (t > 0) stringResource(R.string.move_by, moveOf(t)) else null }
+                    else if (now == null || t <= 0 || t == now) null
                     else stringResource(if (t > now) R.string.rises_to else R.string.falls_to, money(t, state.display, locale))
                 },
                 onDismiss = { dialog = "" },
             ) { t ->
-                Repo.addAlert(a.symbol, t > now!!, t)
+                Repo.addAlert(a.symbol, !daily && t > now!!, t, daily)
                 dialog = ""
                 if (Build.VERSION.SDK_INT >= 33 && !canNotify(context)) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -682,6 +732,50 @@ private fun NotificationsOff() {
 private fun Choice(title: String, options: List<Option<Int>>, selected: Int, onSelect: (Int) -> Unit) {
     Text(title, Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium)
     Segments(options, selected, Modifier.fillMaxWidth().padding(bottom = 14.dp), stretch = true, onSelect)
+}
+
+/** Saves everything to a file the user picks, and reads it back. */
+@Composable
+private fun DataPanel() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var found by remember { mutableStateOf<AppState?>(null) }
+    val saved = stringResource(R.string.exported)
+    val wrong = stringResource(R.string.data_failed)
+    fun attempt(work: suspend () -> Unit) {
+        scope.launch {
+            try {
+                work()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // no space, no access, or not a file of ours
+                Log.w("StocksWatch", "Export or import failed: $e")
+                Toast.makeText(context, wrong, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { file ->
+        if (file != null) attempt { Repo.export(file); Toast.makeText(context, saved, Toast.LENGTH_SHORT).show() }
+    }
+    // Any type, because many file providers do not know .json.
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file -> if (file != null) attempt { found = Repo.read(file) } }
+
+    Panel(stringResource(R.string.data_title)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton({ export.launch("StocksWatch-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date()) + ".json") }, Modifier.weight(1f)) { Text(stringResource(R.string.export), maxLines = 1) }
+            FilledTonalButton({ import.launch(arrayOf("*/*")) }, Modifier.weight(1f)) { Text(stringResource(R.string.import_file), maxLines = 1) }
+        }
+        Text(stringResource(R.string.data_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    found?.let { file ->
+        AlertDialog(
+            onDismissRequest = { found = null },
+            title = { Text(stringResource(R.string.import_title)) },
+            text = { Text(stringResource(R.string.import_text, file.assets.size, file.alerts.size)) },
+            confirmButton = { TextButton({ found = null; Repo.restore(file) }) { Text(stringResource(R.string.import_file)) } },
+            dismissButton = { TextButton({ found = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 }
 
 @Composable
@@ -715,6 +809,8 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
         Choice(stringResource(R.string.refresh_background), listOf(Option(15, "15 min"), Option(30, "30 min"), Option(60, "60 min")), state.backgroundMinutes, Repo::setBackgroundMinutes)
         Text(stringResource(R.string.refresh_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+
+    DataPanel()
 
     val links = LocalUriHandler.current
     Surface({ links.openUri(COFFEE_URL) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {

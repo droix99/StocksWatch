@@ -25,7 +25,7 @@
     <string name="rate_missing">Some assets are left out because their exchange rate is not available.</string>
     <string name="quantity">Amount you own</string>
     <string name="add_quantity">Add amount</string>
-    <string name="edit_quantity">Change amount</string>
+    <string name="edit_quantity">Edit</string>
     <string name="range_day">1D</string>
     <string name="range_week">1W</string>
     <string name="range_month">1M</string>
@@ -39,7 +39,7 @@
     <string name="rises_to">When it rises to %1$s</string>
     <string name="falls_to">When it falls to %1$s</string>
     <string name="reached">Reached</string>
-    <string name="alert_info">Prices are checked about every %1$s in the background, so an alert can be late. Each alert fires once.</string>
+    <string name="alert_info">Prices are checked about every %1$s in the background, so an alert can be late. A target price fires once, a daily move at most once a day.</string>
     <string name="notif_rose">Rose to your target of %1$s. Now %2$s.</string>
     <string name="notif_fell">Fell to your target of %1$s. Now %2$s.</string>
     <string name="notif_off">Notifications are off, so alerts cannot reach you.</string>
@@ -77,4 +77,21 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="today">today</string>
+    <string name="since_buy">since purchase</string>
+    <string name="cost">Average buy price (optional)</string>
+    <string name="cost_at">bought at %1$s</string>
+    <string name="cost_missing">The gain covers %1$d of %2$d assets, the others have no buy price.</string>
+    <string name="daily_move">Daily move</string>
+    <string name="move_by">Daily move of %1$s or more</string>
+    <string name="now_at">Now %1$s</string>
+    <string name="notif_move">Moved %1$s (%2$s). Now %3$s.</string>
+    <string name="data_title">Your data</string>
+    <string name="export">Export</string>
+    <string name="import_file">Import</string>
+    <string name="data_info">Save the list, alerts, wallet and settings to a file, or load them on another phone. The file is not encrypted and holds your wallet amounts.</string>
+    <string name="import_title">Replace your data?</string>
+    <string name="import_text">The current list, alerts, wallet and settings will be replaced. In the file: %1$d assets, %2$d alerts.</string>
+    <string name="exported">Saved</string>
+    <string name="data_failed">This file could not be read or saved.</string>
 </resources>

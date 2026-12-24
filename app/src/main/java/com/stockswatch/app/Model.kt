@@ -2,6 +2,8 @@ package com.stockswatch.app
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Currency
+import kotlin.math.abs
 
 /** Price and spark are in [currency], always a main unit (GBP, never pence). */
 data class Asset(
@@ -13,11 +15,15 @@ data class Asset(
     val changePct: Double,
     val spark: List<Double>,
     val qty: Double = 0.0,
+    /** Average price paid for one unit, 0 when not given. It stays in the currency it was typed in. */
+    val cost: Double = 0.0,
+    val costCurrency: String = "USD",
 ) {
     /** The price the change is measured from: the previous close, or 24 h ago for crypto. */
     val before get() = price / (1 + changePct / 100)
 }
 
+/** A price alert fires once at [target]. A [daily] one fires at a move of [target] percent, once per trading day. */
 data class Alert(
     val id: Long,
     val symbol: String,
@@ -25,6 +31,9 @@ data class Alert(
     val target: Double,
     val currency: String,
     val triggered: Boolean = false,
+    val daily: Boolean = false,
+    /** [Quote.time] of the last daily notification. */
+    val firedAt: Long = 0,
 )
 
 data class AppState(
@@ -54,14 +63,25 @@ data class AppState(
     fun price(a: Asset, currency: String = display) = convert(a.price, a.currency, currency)
     fun value(a: Asset) = price(a)?.times(a.qty)
 
+    /** What was paid for the holding, null when unknown. */
+    fun paid(a: Asset) = if (a.cost > 0) convert(a.cost, a.costCurrency)?.times(a.qty) else null
+    fun profit(a: Asset): Double? = paid(a)?.let { value(a)?.minus(it) }
+
     val holdings get() = assets.filter { it.qty > 0 }
     val total get() = holdings.sumOf { value(it) ?: 0.0 }
     val totalBefore get() = holdings.sumOf { (convert(it.before, it.currency) ?: 0.0) * it.qty }
 
-    /** Alerts whose target is reached, looking only at symbols with a [fresh] price. */
-    fun dueAlerts(fresh: Set<String>) = alerts.filter { al ->
-        val now = assets.find { it.symbol == al.symbol && it.symbol in fresh }?.let { price(it, al.currency) }
-        !al.triggered && now != null && if (al.above) now >= al.target else now <= al.target
+    /** Alerts whose target is reached, looking only at symbols with a [fresh] price, given with its [Quote.time]. */
+    fun dueAlerts(fresh: Map<String, Long>) = alerts.filter { al ->
+        val a = assets.find { it.symbol == al.symbol } ?: return@filter false
+        val time = fresh[al.symbol] ?: return@filter false
+        if (al.daily) {
+            // The change of a stock stays the same over a weekend, the one of crypto always covers the last 24 hours.
+            val again = al.firedAt == 0L || if (a.crypto) time - al.firedAt >= DAY else time / DAY != al.firedAt / DAY
+            return@filter again && abs(a.changePct) >= al.target
+        }
+        val now = price(a, al.currency) ?: return@filter false
+        !al.triggered && if (al.above) now >= al.target else now <= al.target
     }
 
     /** Puts the asset in the place of [target], which shifts towards the old place. */
@@ -80,11 +100,12 @@ data class AppState(
         .put("assets", JSONArray(assets.map {
             JSONObject().put("symbol", it.symbol).put("name", it.name).put("crypto", it.crypto)
                 .put("currency", it.currency).put("price", it.price).put("changePct", it.changePct)
-                .put("spark", JSONArray(it.spark)).put("qty", it.qty)
+                .put("spark", JSONArray(it.spark)).put("qty", it.qty).put("cost", it.cost).put("costCurrency", it.costCurrency)
         }))
         .put("alerts", JSONArray(alerts.map {
             JSONObject().put("id", it.id).put("symbol", it.symbol).put("above", it.above)
                 .put("target", it.target).put("currency", it.currency).put("triggered", it.triggered)
+                .put("daily", it.daily).put("firedAt", it.firedAt)
         }))
         .toString()
 
@@ -99,10 +120,11 @@ data class AppState(
                         a.getString("symbol"), a.getString("name"), a.getBoolean("crypto"), a.getString("currency"),
                         a.getDouble("price"), a.getDouble("changePct"),
                         List(spark.length()) { spark.getDouble(it) }, a.getDouble("qty"),
+                        a.optDouble("cost", 0.0), a.optString("costCurrency", "USD"),
                     )
                 },
                 alerts = o.getJSONArray("alerts").objects().map {
-                    Alert(it.getLong("id"), it.getString("symbol"), it.getBoolean("above"), it.getDouble("target"), it.getString("currency"), it.getBoolean("triggered"))
+                    Alert(it.getLong("id"), it.getString("symbol"), it.getBoolean("above"), it.getDouble("target"), it.getString("currency"), it.getBoolean("triggered"), it.optBoolean("daily"), it.optLong("firedAt"))
                 },
                 usdRates = rates.keys().asSequence().associateWith { rates.getDouble(it) },
                 display = o.getString("display"),
@@ -115,7 +137,29 @@ data class AppState(
                 widgetTheme = o.optInt("widgetTheme"),
             )
         }
+
+        /** Reads an exported file. It can be damaged or edited, so whatever would crash the app later is refused here. */
+        fun fromFile(json: String): AppState {
+            val s = fromJson(json)
+            require(s.display == "USD" || s.display == "EUR")
+            (s.assets.flatMap { listOf(it.currency, it.costCurrency) } + s.alerts.map { it.currency } + s.usdRates.keys).forEach(Currency::getInstance)
+            require(s.assets.all { a -> a.symbol.isNotBlank() && a.price > 0 && a.qty >= 0 && a.cost >= 0 && (a.spark + a.price + a.changePct + a.qty + a.cost).all(Double::isFinite) })
+            require(s.alerts.all { it.target > 0 && it.target.isFinite() })
+            require(s.usdRates.values.all { it > 0 && it.isFinite() })
+            val symbols = s.assets.map { it.symbol }.toSet()
+            return s.copy(
+                assets = s.assets.distinctBy { it.symbol },
+                alerts = s.alerts.filter { it.symbol in symbols }.distinctBy { it.id },
+                usdRates = s.usdRates + ("USD" to 1.0),
+                appSeconds = s.appSeconds.takeIf { it in setOf(30, 60, 300) } ?: 60,
+                backgroundMinutes = s.backgroundMinutes.takeIf { it in setOf(15, 30, 60) } ?: 15,
+                appTheme = s.appTheme.coerceIn(0, 2),
+                widgetTheme = s.widgetTheme.coerceIn(0, 2),
+            )
+        }
     }
 }
+
+private const val DAY = 86_400L
 
 fun JSONArray.objects() = List(length()) { getJSONObject(it) }

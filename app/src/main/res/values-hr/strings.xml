@@ -24,7 +24,7 @@
     <string name="rate_missing">Neka sredstva nisu uračunata jer tečaj nije dostupan.</string>
     <string name="quantity">Količina u vlasništvu</string>
     <string name="add_quantity">Dodaj količinu</string>
-    <string name="edit_quantity">Promijeni količinu</string>
+    <string name="edit_quantity">Uredi</string>
     <string name="range_day">1D</string>
     <string name="range_week">1T</string>
     <string name="range_month">1M</string>
@@ -38,7 +38,7 @@
     <string name="rises_to">Kad naraste na %1$s</string>
     <string name="falls_to">Kad padne na %1$s</string>
     <string name="reached">Dosegnuto</string>
-    <string name="alert_info">Cijene se u pozadini provjeravaju otprilike svakih %1$s, pa alarm može kasniti. Svaki alarm javlja se jednom.</string>
+    <string name="alert_info">Cijene se u pozadini provjeravaju otprilike svakih %1$s, pa alarm može kasniti. Ciljna cijena javlja se jednom, dnevni pomak najviše jednom na dan.</string>
     <string name="notif_rose">Dosegnut cilj %1$s prema gore. Sada %2$s.</string>
     <string name="notif_fell">Dosegnut cilj %1$s prema dolje. Sada %2$s.</string>
     <string name="notif_off">Obavijesti su isključene pa te alarmi ne mogu doseći.</string>
@@ -76,4 +76,21 @@
     <string name="theme_system">Sustav</string>
     <string name="theme_light">Svijetla</string>
     <string name="theme_dark">Tamna</string>
+    <string name="today">danas</string>
+    <string name="since_buy">od kupnje</string>
+    <string name="cost">Prosječna kupovna cijena (neobavezno)</string>
+    <string name="cost_at">kupljeno po %1$s</string>
+    <string name="cost_missing">Dobit obuhvaća %1$d od %2$d stavki, ostale nemaju kupovnu cijenu.</string>
+    <string name="daily_move">Dnevni pomak</string>
+    <string name="move_by">Dnevni pomak %1$s ili više</string>
+    <string name="now_at">Sada %1$s</string>
+    <string name="notif_move">Pomak %1$s (%2$s). Sada %3$s.</string>
+    <string name="data_title">Tvoji podaci</string>
+    <string name="export">Izvezi</string>
+    <string name="import_file">Uvezi</string>
+    <string name="data_info">Spremi popis, alarme, novčanik i postavke u datoteku ili ih učitaj na drugom telefonu. Datoteka nije šifrirana i sadrži količine iz novčanika.</string>
+    <string name="import_title">Zamijeniti podatke?</string>
+    <string name="import_text">Trenutačni popis, alarmi, novčanik i postavke bit će zamijenjeni. U datoteci: stavke %1$d, alarmi %2$d.</string>
+    <string name="exported">Spremljeno</string>
+    <string name="data_failed">Datoteku nije bilo moguće pročitati ili spremiti.</string>
 </resources>

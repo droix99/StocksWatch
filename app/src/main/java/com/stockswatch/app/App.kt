@@ -76,7 +76,10 @@ fun notifyAlert(context: Context, state: AppState, alert: Alert): Boolean {
     val locale = c.resources.configuration.locales[0]
     val open = Intent(context, MainActivity::class.java).putExtra(EXTRA_SYMBOL, alert.symbol)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-    val text = c.getString(
+    val text = if (alert.daily) c.getString(
+        R.string.notif_move, percent(asset.changePct, locale), c.getString(if (asset.crypto) R.string.last_24h else R.string.today),
+        state.price(asset)?.let { money(it, state.display, locale) } ?: money(asset.price, asset.currency, locale),
+    ) else c.getString(
         if (alert.above) R.string.notif_rose else R.string.notif_fell,
         money(alert.target, alert.currency, locale),
         money(state.price(asset, alert.currency)!!, alert.currency, locale),

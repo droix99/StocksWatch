@@ -24,7 +24,7 @@
     <string name="rate_missing">Nekatera sredstva niso všteta, ker menjalni tečaj ni na voljo.</string>
     <string name="quantity">Količina v lasti</string>
     <string name="add_quantity">Dodaj količino</string>
-    <string name="edit_quantity">Spremeni količino</string>
+    <string name="edit_quantity">Uredi</string>
     <string name="range_day">1D</string>
     <string name="range_week">1T</string>
     <string name="range_month">1M</string>
@@ -38,7 +38,7 @@
     <string name="rises_to">Ko zraste na %1$s</string>
     <string name="falls_to">Ko pade na %1$s</string>
     <string name="reached">Doseženo</string>
-    <string name="alert_info">Cene se v ozadju preverjajo približno vsakih %1$s, zato lahko alarm zamuja. Vsak alarm se sproži enkrat.</string>
+    <string name="alert_info">Cene se v ozadju preverjajo približno vsakih %1$s, zato lahko alarm zamuja. Ciljna cena se sproži enkrat, dnevni premik največ enkrat na dan.</string>
     <string name="notif_rose">Dosežen cilj %1$s navzgor. Zdaj %2$s.</string>
     <string name="notif_fell">Dosežen cilj %1$s navzdol. Zdaj %2$s.</string>
     <string name="notif_off">Obvestila so izklopljena, zato te alarmi ne dosežejo.</string>
@@ -76,4 +76,21 @@
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Svetla</string>
     <string name="theme_dark">Temna</string>
+    <string name="today">danes</string>
+    <string name="since_buy">od nakupa</string>
+    <string name="cost">Povprečna nabavna cena (neobvezno)</string>
+    <string name="cost_at">nakup po %1$s</string>
+    <string name="cost_missing">Dobiček zajema %1$d od %2$d sredstev, ostala nimajo nabavne cene.</string>
+    <string name="daily_move">Dnevni premik</string>
+    <string name="move_by">Dnevni premik %1$s ali več</string>
+    <string name="now_at">Zdaj %1$s</string>
+    <string name="notif_move">Premik za %1$s (%2$s). Zdaj %3$s.</string>
+    <string name="data_title">Tvoji podatki</string>
+    <string name="export">Izvozi</string>
+    <string name="import_file">Uvozi</string>
+    <string name="data_info">Shrani seznam, alarme, denarnico in nastavitve v datoteko ali jih naloži na drugem telefonu. Datoteka ni šifrirana in vsebuje količine iz denarnice.</string>
+    <string name="import_title">Zamenjam podatke?</string>
+    <string name="import_text">Sedanji seznam, alarmi, denarnica in nastavitve bodo zamenjani. V datoteki: sredstva %1$d, alarmi %2$d.</string>
+    <string name="exported">Shranjeno</string>
+    <string name="data_failed">Datoteke ni bilo mogoče prebrati ali shraniti.</string>
 </resources>

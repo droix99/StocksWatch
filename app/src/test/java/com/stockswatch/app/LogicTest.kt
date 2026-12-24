@@ -21,7 +21,7 @@ class LogicTest {
     }
 
     @Test fun alertsFireOnlyWhenReachedFreshAndArmed() {
-        fun due(above: Boolean, target: Double, currency: String = "USD", triggered: Boolean = false, fresh: Set<String> = setOf("AAPL")) =
+        fun due(above: Boolean, target: Double, currency: String = "USD", triggered: Boolean = false, fresh: Map<String, Long> = mapOf("AAPL" to 0L)) =
             state.copy(alerts = listOf(Alert(1, "AAPL", above, target, currency, triggered))).dueAlerts(fresh).size
         assertEquals(1, due(true, 200.0))
         assertEquals(0, due(true, 200.01))
@@ -31,16 +31,51 @@ class LogicTest {
         assertEquals(0, due(true, 160.01, "EUR"))
         assertEquals(0, due(true, 1.0, "JPY"))
         assertEquals(0, due(true, 1.0, triggered = true))
-        assertEquals(0, due(true, 1.0, fresh = emptySet()))
+        assertEquals(0, due(true, 1.0, fresh = emptyMap()))
+    }
+
+    @Test fun dailyMoveFiresOncePerTradingDay() {
+        val day = 86_400L
+        val crash = aapl.copy(changePct = -5.0)
+        fun due(a: Asset, firedAt: Long, time: Long, pct: Double = 5.0) =
+            AppState(listOf(a), listOf(Alert(1, "AAPL", false, pct, "USD", daily = true, firedAt = firedAt))).dueAlerts(mapOf("AAPL" to time)).size
+        assertEquals(1, due(crash, 0, 10 * day))
+        assertEquals(1, due(crash.copy(changePct = 5.0), 0, 10 * day))
+        assertEquals(0, due(crash, 0, 10 * day, pct = 5.1))
+        assertEquals(0, due(crash, 10 * day + 100, 10 * day + 900)) // the same session, also all weekend
+        assertEquals(1, due(crash, 11 * day - 1, 11 * day))
+        val coin = crash.copy(crypto = true)
+        assertEquals(0, due(coin, 11 * day - 1, 11 * day)) // midnight is not a new day for a 24 h change
+        assertEquals(1, due(coin, 10 * day, 11 * day))
+    }
+
+    @Test fun profitUsesTheCurrencyOfThePurchase() {
+        val a = aapl.copy(cost = 100.0, costCurrency = "EUR") // 2 pieces, now worth 160 EUR each
+        assertEquals(120.0, state.profit(a)!!, 1e-9)
+        assertEquals(150.0, state.copy(display = "USD").profit(a)!!, 1e-9)
+        assertNull(state.profit(aapl))
+        assertNull(state.profit(a.copy(costCurrency = "JPY")))
+    }
+
+    @Test fun importRefusesWhatWouldCrashLater() {
+        val good = state.copy(alerts = listOf(Alert(1, "AAPL", true, 5.0, "USD")), appSeconds = 30, appTheme = 2)
+        assertEquals(good, AppState.fromFile(good.toJson()))
+        val odd = good.copy(assets = listOf(aapl, aapl), alerts = good.alerts + good.alerts + Alert(2, "GONE", true, 5.0, "USD"), appSeconds = 1, backgroundMinutes = 0, appTheme = 9)
+        assertEquals(AppState(listOf(aapl), good.alerts, rates, "EUR", appTheme = 2), AppState.fromFile(odd.toJson()))
+        listOf(
+            "", "photo", "{}", good.toJson().dropLast(20), good.copy(display = "XYZ").toJson(),
+            good.copy(assets = listOf(aapl.copy(currency = "??"))).toJson(), good.copy(assets = listOf(aapl.copy(price = 0.0))).toJson(),
+            good.copy(assets = listOf(aapl.copy(qty = -1.0))).toJson(), good.toJson().replace("\"qty\":2", "\"qty\":\"NaN\""),
+        ).forEach { assertTrue(it, runCatching { AppState.fromFile(it) }.isFailure) }
     }
 
     @Test fun stateSurvivesJson() {
-        val s = state.copy(alerts = listOf(Alert(7, "AAPL", true, 1e-7, "USD", true)), updatedAt = 5, disclaimerSeen = true)
+        val s = state.copy(assets = listOf(aapl.copy(cost = 1.5, costCurrency = "EUR")), alerts = listOf(Alert(7, "AAPL", true, 1e-7, "USD", true, true, 99)), updatedAt = 5, disclaimerSeen = true)
         assertEquals(s, AppState.fromJson(s.toJson()))
     }
 
     @Test fun dataFromVersion1GetsDefaultIntervals() {
-        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme)":\w+,?"""), "").replace(",}", "}")
+        val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme|cost|costCurrency|daily|firedAt)":"?[\w.]+"?,?"""), "").replace(",}", "}")
         assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
         assertEquals(state, AppState.fromJson(old))
         val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 30, backgroundMinutes = 60, candles = true)
@@ -60,9 +95,9 @@ class LogicTest {
 
     @Test fun parsesChart() {
         val pence = parseChart(chart(""""currency":"GBp","regularMarketPrice":1200,"regularMarketTime":100,"chartPreviousClose":1000"""))
-        assertEquals(Quote("GBP", 12.0, 20.0, listOf(flat(0, 10.0), flat(100, 12.0))), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
+        assertEquals(Quote("GBP", 12.0, 20.0, listOf(flat(0, 10.0), flat(100, 12.0)), time = 100), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
         val cut = parseChart(chart(""""currency":"USD","regularMarketPrice":1200,"regularMarketTime":100,"regularMarketChangePercent":3.9,"chartPreviousClose":1"""), lastSeconds = 60)
-        assertEquals(Quote("USD", 1200.0, 3.9, listOf(flat(100, 1200.0))), cut)
+        assertEquals(Quote("USD", 1200.0, 3.9, listOf(flat(100, 1200.0)), time = 100), cut)
     }
 
     private fun flat(time: Long, price: Double) = Candle(time, price, price, price, price)

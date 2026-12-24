@@ -24,7 +24,7 @@
     <string name="rate_missing">Einige Werte fehlen, weil ihr Wechselkurs nicht verfügbar ist.</string>
     <string name="quantity">Menge im Besitz</string>
     <string name="add_quantity">Menge hinzufügen</string>
-    <string name="edit_quantity">Menge ändern</string>
+    <string name="edit_quantity">Bearbeiten</string>
     <string name="range_day">1T</string>
     <string name="range_week">1W</string>
     <string name="range_month">1M</string>
@@ -38,7 +38,7 @@
     <string name="rises_to">Wenn er auf %1$s steigt</string>
     <string name="falls_to">Wenn er auf %1$s fällt</string>
     <string name="reached">Erreicht</string>
-    <string name="alert_info">Kurse werden im Hintergrund etwa alle %1$s geprüft, daher kann ein Alarm verspätet kommen. Jeder Alarm löst einmal aus.</string>
+    <string name="alert_info">Kurse werden im Hintergrund etwa alle %1$s geprüft, daher kann ein Alarm verspätet kommen. Ein Zielkurs löst einmal aus, eine Tagesbewegung höchstens einmal am Tag.</string>
     <string name="notif_rose">Auf dein Ziel von %1$s gestiegen. Jetzt %2$s.</string>
     <string name="notif_fell">Auf dein Ziel von %1$s gefallen. Jetzt %2$s.</string>
     <string name="notif_off">Benachrichtigungen sind aus, daher erreichen dich keine Alarme.</string>
@@ -76,4 +76,21 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="today">heute</string>
+    <string name="since_buy">seit Kauf</string>
+    <string name="cost">Ø Kaufpreis (optional)</string>
+    <string name="cost_at">gekauft zu %1$s</string>
+    <string name="cost_missing">Der Gewinn umfasst %1$d von %2$d Werten, die übrigen haben keinen Kaufpreis.</string>
+    <string name="daily_move">Tagesbewegung</string>
+    <string name="move_by">Tagesbewegung ab %1$s</string>
+    <string name="now_at">Jetzt %1$s</string>
+    <string name="notif_move">Bewegung %1$s (%2$s). Jetzt %3$s.</string>
+    <string name="data_title">Deine Daten</string>
+    <string name="export">Exportieren</string>
+    <string name="import_file">Importieren</string>
+    <string name="data_info">Speichere Liste, Alarme, Wallet und Einstellungen in einer Datei oder lade sie auf einem anderen Handy. Die Datei ist nicht verschlüsselt und enthält deine Wallet-Mengen.</string>
+    <string name="import_title">Daten ersetzen?</string>
+    <string name="import_text">Aktuelle Liste, Alarme, Wallet und Einstellungen werden ersetzt. In der Datei: Werte %1$d, Alarme %2$d.</string>
+    <string name="exported">Gespeichert</string>
+    <string name="data_failed">Die Datei konnte nicht gelesen oder gespeichert werden.</string>
 </resources>

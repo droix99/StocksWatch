@@ -14,6 +14,8 @@ data class Candle(val time: Long, val open: Double, val high: Double, val low: D
 data class Quote(
     val currency: String, val price: Double, val changePct: Double, val candles: List<Candle>,
     val yearLow: Double? = null, val yearHigh: Double? = null,
+    /** When the price was set, in seconds of the exchange's own clock, so that dividing by a day gives the trading day. */
+    val time: Long = 0,
 ) {
     val closes get() = candles.map { it.close }
 }
@@ -91,7 +93,7 @@ fun parseChart(json: String, lastSeconds: Long? = null): Quote {
     fun year(key: String) = meta.optDouble(key).takeIf { it.isFinite() }?.times(unit)
     val before = meta.optDouble("chartPreviousClose")
     val pct = meta.optDouble("regularMarketChangePercent", (price / before - 1) * 100)
-    return Quote(hundredths[raw] ?: raw, price * unit, if (pct.isFinite()) pct else 0.0, points, year("fiftyTwoWeekLow"), year("fiftyTwoWeekHigh"))
+    return Quote(hundredths[raw] ?: raw, price * unit, if (pct.isFinite()) pct else 0.0, points, year("fiftyTwoWeekLow"), year("fiftyTwoWeekHigh"), meta.optLong("regularMarketTime") + meta.optLong("gmtoffset"))
 }
 
 /** Joins short candles into longer ones until no more than [max] are left, so each stays readable. */

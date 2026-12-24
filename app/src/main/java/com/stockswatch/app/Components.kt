@@ -199,19 +199,29 @@ fun RangeMeter(label: String, low: Double, high: Double, now: Double, show: (Dou
     }
 }
 
-/** Asks for a number. [quick] are labels with the text they fill in; [preview] says what the typed number means; null means it cannot be saved. */
+@Composable
+fun NumberField(text: String, onText: (String) -> Unit, label: String, suffix: String?, modifier: Modifier = Modifier) = OutlinedTextField(
+    text, onText, modifier.fillMaxWidth(),
+    label = { Text(label) },
+    suffix = suffix?.let { { Text(it) } },
+    singleLine = true,
+    isError = text.isNotEmpty() && parseNumber(text) == null,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+)
+
+/** Asks for a number. [quick] are labels with the text they fill in; [preview] says what the typed number means; null means it cannot be saved. Another [label] starts over. */
 @Composable
 fun NumberDialog(
     title: String,
     label: String,
-    initial: String = "",
-    suffix: String? = null,
+    suffix: String,
     quick: List<Pair<String, String>> = emptyList(),
+    top: @Composable () -> Unit = {},
     preview: @Composable (Double) -> String?,
     onDismiss: () -> Unit,
     onSave: (Double) -> Unit,
 ) {
-    var text by rememberSaveable { mutableStateOf(initial) }
+    var text by rememberSaveable(label) { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val number = parseNumber(text)
     val meaning = number?.let { preview(it) }
@@ -220,14 +230,8 @@ fun NumberDialog(
         title = { Text(title) },
         text = {
             Column {
-                OutlinedTextField(
-                    text, { text = it }, Modifier.focusRequester(focus),
-                    label = { Text(label) },
-                    suffix = suffix?.let { { Text(it) } },
-                    singleLine = true,
-                    isError = text.isNotEmpty() && number == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                )
+                top()
+                NumberField(text, { text = it }, label, suffix, Modifier.focusRequester(focus))
                 if (quick.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(6.dp)) {
                     quick.forEach { (label, value) ->
                         Surface({ text = value }, Modifier.weight(1f), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
