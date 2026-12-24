@@ -1,17 +1,16 @@
-** TEST FAILED **
-/Users/runner/work/StocksWatch/StocksWatch/ios/Tests/LogicTests.swift:158: error: -[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts] : XCTAssertTrue failed
+** TEST SUCCEEDED **
 Test Case '-[StocksWatchTests.LogicTests testAlertsFireOnlyWhenReachedFreshAndArmed]' passed (0.002 seconds).
 Test Case '-[StocksWatchTests.LogicTests testAxisStepsAreRound]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.002 seconds).
 Test Case '-[StocksWatchTests.LogicTests testDailyMoveFiresOncePerTradingDay]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (0.882 seconds).
-Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' failed (0.311 seconds).
-Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.007 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (0.890 seconds).
+Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' passed (0.007 seconds).
+Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.005 seconds).
 Test Case '-[StocksWatchTests.LogicTests testMergesCandlesWithoutLosingTheExtremes]' passed (0.002 seconds).
 Test Case '-[StocksWatchTests.LogicTests testParsesChart]' passed (0.001 seconds).
 Test Case '-[StocksWatchTests.LogicTests testParsesNumbersFromAnyKeyboard]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.010 seconds).
 Test Case '-[StocksWatchTests.LogicTests testProfitUsesTheCurrencyOfThePurchase]' passed (0.001 seconds).
 Test Case '-[StocksWatchTests.LogicTests testReadsFilesFromAndroid]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' passed (0.194 seconds).
-Test Case '-[StocksWatchUITests.TourTests testTour]' passed (125.653 seconds).
+Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' passed (0.193 seconds).
+Test Case '-[StocksWatchUITests.TourTests testTour]' passed (125.287 seconds).
