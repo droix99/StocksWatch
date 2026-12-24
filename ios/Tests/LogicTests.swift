@@ -116,7 +116,10 @@ final class LogicTests: XCTestCase {
     }
 
     func testMergesCandlesWithoutLosingTheExtremes() {
-        let day = (0..<288).map { i in Candle(time: 36_120 + i * 300, open: Double(i), high: Double(i) + 2, low: Double(i) - 2, close: Double(i) + 1) }
+        let day: [Candle] = (0..<288).map { (i: Int) -> Candle in
+            let v = Double(i)
+            return Candle(time: 36_120 + i * 300, open: v, high: v + 2, low: v - 2, close: v + 1)
+        }
         let merged = day.merged(300)
         XCTAssertTrue((30...60).contains(merged.count))
         XCTAssertEqual(merged.first?.open, day.first?.open)
