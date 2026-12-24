@@ -2,6 +2,7 @@ name: iOS
 on:
   workflow_dispatch:
   push:
+    branches: ["**"] # not for tags, for them the paths do not count
     paths: [ios/**, android/app/src/main/res/values*/**, .github/workflows/ios.yml]
 concurrency:
   group: ios
