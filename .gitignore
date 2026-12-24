@@ -5,3 +5,9 @@ local.properties
 *.jks
 *.apk
 .idea/
+ios/*.xcodeproj/
+ios/Generated/
+ios/Strings/
+ios/build/
+ios/out/
+ios/Payload/

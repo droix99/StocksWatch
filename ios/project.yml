@@ -1,0 +1,65 @@
+name: StocksWatch
+options:
+  bundleIdPrefix: com.stockswatch
+  deploymentTarget: { iOS: "17.0" }
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  StocksWatch:
+    type: application
+    platform: iOS
+    sources: [App, Shared, Strings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.stockswatch.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Generated/App.plist
+      properties:
+        CFBundleDisplayName: StocksWatch
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.stockswatch.app.prices]
+        CFBundleURLTypes: [{ CFBundleURLName: com.stockswatch.app, CFBundleURLSchemes: [stockswatch] }]
+    entitlements:
+      path: Generated/App.entitlements
+      properties: { com.apple.security.application-groups: [group.com.stockswatch.app] }
+    dependencies: [{ target: StocksWatchWidget }]
+    scheme:
+      testTargets: [StocksWatchTests, StocksWatchUITests]
+  StocksWatchWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared, Strings]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.stockswatch.app.widget, TARGETED_DEVICE_FAMILY: "1" }
+    info:
+      path: Generated/Widget.plist
+      properties:
+        CFBundleDisplayName: StocksWatch
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    entitlements:
+      path: Generated/Widget.entitlements
+      properties: { com.apple.security.application-groups: [group.com.stockswatch.app] }
+  StocksWatchTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+    dependencies: [{ target: StocksWatch }]
+  StocksWatchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+    dependencies: [{ target: StocksWatch }]
