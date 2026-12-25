@@ -20,6 +20,9 @@ final class TourTests: XCTestCase {
     private func tap(_ label: String, line: UInt = #line) {
         let button = app.buttons[label].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 8), "\(label) is missing", line: line)
+        // On a slow computer the sheet before it can still be on its way out, and the tap would miss.
+        let end = Date.now.addingTimeInterval(8)
+        while !button.isHittable && Date.now < end { usleep(200_000) }
         button.tap()
     }
 
