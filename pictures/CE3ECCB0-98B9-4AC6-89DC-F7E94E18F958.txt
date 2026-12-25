@@ -1,0 +1,56 @@
+Application, 0x10943afe0, pid: 31054, label: 'StocksWatch' <App element pid: 31054>
+  Window (Main), 0x10942f540, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385228736.3>
+    Other, 0x10942f8b0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385187472.4>
+      Other, 0x10942fc10, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385279648.6>
+        Other, 0x10942d070, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385286832.10>
+          Other, 0x10942ccf0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4393823680.12>
+            Other, 0x109430aa0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385361120.14>
+              Other, 0x109430df0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4393574080.16>
+                Other, 0x109431180, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385410784.19>
+                  Other, 0x109439b90, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4393648240.24>
+                    Other, 0x109439830, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385443696.29>
+                      Other, 0x1094394c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4385300112.35>
+                        Other, 0x109439120, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4387494720.40>
+                          Other, 0x109438da0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4387419792.46>
+                            Other, 0x109438a50, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4395290480.54>
+                              Other, 0x1094386f0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4395307840.58>
+                                Other, 0x109438360, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4387723072.61>
+                                  StaticText, 0x109438010, {{20.0, 72.7}, {169.7, 40.7}}, label: 'Spremljam' <AX element pid: 31054, elementOrHash.elementID: 4387715024.63>
+                                  Button, 0x109437cc0, {{285.3, 73.0}, {47.7, 40.0}}, label: 'USD' <AX element pid: 31054, elementOrHash.elementID: 4387715456.64>
+                                  Button, 0x109437960, {{333.0, 73.0}, {46.0, 40.0}}, label: 'EUR', Selected <AX element pid: 31054, elementOrHash.elementID: 4387717648.65>
+                                  Image, 0x109437610, {{157.0, 342.3}, {88.0, 88.0}}, identifier: 'chart.line.uptrend.xyaxis', label: 'Črtni Grafikon' <AX element pid: 31054, elementOrHash.elementID: 4387718752.66>
+                                  StaticText, 0x109437290, {{72.8, 454.3}, {256.3, 42.3}}, label: 'Dodaj delnico ali kriptovaluto, ki ji želiš slediti.' <AX element pid: 31054, elementOrHash.elementID: 4387719856.67>
+                                  Button, 0x109436f40, {{144.7, 520.7}, {112.7, 52.0}}, label: 'Dodaj' <AX element pid: 31054, elementOrHash.elementID: 4387722176.68>
+                                    Image, 0x109436bd0, {{166.7, 539.7}, {14.3, 14.3}}, identifier: 'plus', label: 'Dodaj' <AX element pid: 31054, elementOrHash.elementID: 4387720288.69>
+                                    StaticText, 0x109436840, {{166.7, 536.5}, {70.7, 20.3}}, label: 'Dodaj' <AX element pid: 31054, elementOrHash.elementID: 4387721744.70>
+                          Other, 0x1094364f0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4395309712.47>
+                            Other, 0x109436190, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4395314048.55>
+              Other, 0x109435e30, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4385362080.17>
+                Other, 0x109435ad0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31054, elementOrHash.elementID: 4393553536.20>
+                  TabBar, 0x109435750, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Vrstica z zavihki' <AX element pid: 31054, elementOrHash.elementID: 4385360336.25>
+                    Other, 0x1094353f0, {{32.0, 791.0}, {338.0, 62.0}} <AX element pid: 31054, elementOrHash.elementID: 4385366032.30>
+                      Other, 0x1094350a0, {{32.0, 791.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4395225728.36>
+                      Other, 0x109434d20, {{32.0, 791.0}, {338.0, 62.0}} <AX element pid: 31054, elementOrHash.elementID: 4385366448.37>
+                        Button, 0x1094349d0, {{36.0, 795.0}, {115.3, 54.0}}, identifier: 'chart.line.uptrend.xyaxis', label: 'Spremljam', Selected <AX element pid: 31054, elementOrHash.elementID: 4421417984.41>
+                          Image, 0x109434650, {{78.0, 802.0}, {31.0, 25.7}}, identifier: 'chart.line.uptrend.xyaxis', label: 'črtni grafikon' <AX element pid: 31054, elementOrHash.elementID: 4394622144.48>
+                        Button, 0x1094342e0, {{143.3, 795.0}, {115.3, 54.0}}, identifier: 'wallet.pass', label: 'Moja denarnica' <AX element pid: 31054, elementOrHash.elementID: 4404551680.42>
+                          Image, 0x109433f90, {{188.3, 800.7}, {25.3, 28.7}}, identifier: 'wallet.pass.fill', label: 'wallet.pass.fill' <AX element pid: 31054, elementOrHash.elementID: 4393680576.49>
+                        Button, 0x109433c10, {{250.7, 795.0}, {115.3, 54.0}}, identifier: 'gearshape', label: 'Nastavitve' <AX element pid: 31054, elementOrHash.elementID: 4404639232.43>
+                          Image, 0x1094338a0, {{294.7, 801.0}, {28.0, 28.0}}, identifier: 'gearshape.fill', label: 'gearshape.fill' <AX element pid: 31054, elementOrHash.elementID: 4393708992.50>
+                      Other, 0x109433530, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385383408.38>
+                        Other, 0x109432ff0, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385387472.44>
+                          Other, 0x109432c80, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385368192.51>
+                          Other, 0x109432920, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385387888.52>
+                            Other, 0x1094325b0, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385391616.56>
+                              Other, 0x109432260, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385392544.59>
+                                Other, 0x10942deb0, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385393984.62>
+                              Other, 0x109431f10, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385388336.60>
+                            Other, 0x109431bb0, {{36.0, 795.0}, {115.3, 54.0}} <AX element pid: 31054, elementOrHash.elementID: 4385391200.57>
+                Other, 0x109431860, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4385363008.21>
+                  Other, 0x1094314d0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4395249424.26>
+                    Other, 0x10942b1f0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4395184368.31>
+                      Other, 0x109407be0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4395123360.39>
+                        Other, 0x10942ae70, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4394699408.45>
+                          Other, 0x109408700, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4394860256.53>
+                      Other, 0x10943cbe0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4394666080.72>
+                        Other, 0x10943cf40, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 31054, elementOrHash.elementID: 4395126240.73>

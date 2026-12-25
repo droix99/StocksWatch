@@ -1,23 +1,20 @@
-** TEST SUCCEEDED **
-2026-12-24 10:06:02.250505+0000 StocksWatch[3261:17103] [boringssl] boringssl_context_error_print(2735) [C2.1.1.2:2][0x1132379e0] Error: 4618892416:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
-2026-12-24 10:06:02.250773+0000 StocksWatch[3261:17103] [boringssl] boringssl_session_handshake_error_print(47) [C2.1.1.2:2][0x1132379e0] Error: 4618892416:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
-2026-12-24 10:06:12.314679+0000 StocksWatch[3261:17103] [boringssl] boringssl_context_error_print(2735) [C3.1.1.2:2][0x113166860] Error: 4618892416:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
-2026-12-24 10:06:12.324578+0000 StocksWatch[3261:17103] [boringssl] boringssl_session_handshake_error_print(47) [C3.1.1.2:2][0x113166860] Error: 4618892416:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
-Test Case '-[StocksWatchTests.LogicTests testAlertsFireOnlyWhenReachedFreshAndArmed]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testAxisStepsAreRound]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testComparesVersionsAsNumbers]' passed (0.002 seconds).
-Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testDailyMoveFiresOncePerTradingDay]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (0.978 seconds).
-Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' passed (0.009 seconds).
-Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.012 seconds).
-Test Case '-[StocksWatchTests.LogicTests testMergesCandlesWithoutLosingTheExtremes]' passed (0.002 seconds).
-Test Case '-[StocksWatchTests.LogicTests testOnlyKnownCoinsComeFromBinance]' passed (0.002 seconds).
-Test Case '-[StocksWatchTests.LogicTests testParsesChart]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testParsesNumbersFromAnyKeyboard]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.002 seconds).
-Test Case '-[StocksWatchTests.LogicTests testProfitUsesTheCurrencyOfThePurchase]' passed (0.000 seconds).
-Test Case '-[StocksWatchTests.LogicTests testReadsFilesFromAndroid]' passed (0.001 seconds).
-Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' skipped (20.281 seconds).
-Test Case '-[StocksWatchTests.LogicTests testSharedWalletHasNoAmounts]' passed (0.003 seconds).
-Test Case '-[StocksWatchUITests.TourTests testTour]' passed (126.228 seconds).
+** TEST FAILED **
+/Users/runner/work/StocksWatch/StocksWatch/ios/UITests/TourTests.swift:44: error: -[StocksWatchUITests.TourTests testTour] : XCTAssertTrue failed
+Test Case '-[StocksWatchTests.LogicTests testAlertsFireOnlyWhenReachedFreshAndArmed]' passed (0.013 seconds).
+Test Case '-[StocksWatchTests.LogicTests testAxisStepsAreRound]' passed (0.004 seconds).
+Test Case '-[StocksWatchTests.LogicTests testComparesVersionsAsNumbers]' passed (0.007 seconds).
+Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.005 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDailyMoveFiresOncePerTradingDay]' passed (0.003 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (4.779 seconds).
+Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' passed (0.018 seconds).
+Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.018 seconds).
+Test Case '-[StocksWatchTests.LogicTests testMergesCandlesWithoutLosingTheExtremes]' passed (0.010 seconds).
+Test Case '-[StocksWatchTests.LogicTests testOnlyKnownCoinsComeFromBinance]' passed (0.009 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesChart]' passed (0.004 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesNumbersFromAnyKeyboard]' passed (0.006 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.007 seconds).
+Test Case '-[StocksWatchTests.LogicTests testProfitUsesTheCurrencyOfThePurchase]' passed (0.003 seconds).
+Test Case '-[StocksWatchTests.LogicTests testReadsFilesFromAndroid]' passed (0.003 seconds).
+Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' passed (1.151 seconds).
+Test Case '-[StocksWatchTests.LogicTests testSharedWalletHasNoAmounts]' passed (0.008 seconds).
+Test Case '-[StocksWatchUITests.TourTests testTour]' failed (82.592 seconds).
