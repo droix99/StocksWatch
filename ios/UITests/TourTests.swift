@@ -5,7 +5,8 @@ final class TourTests: XCTestCase {
     private let app = XCUIApplication()
 
     private func launch(_ language: String, _ region: String) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
+        // The logic tests run inside the app, which then has already asked GitHub for the version of the day.
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region, "-versionAt", "0"]
         app.launchEnvironment["STOCKS_SAMPLE"] = "1"
         app.launch()
     }
