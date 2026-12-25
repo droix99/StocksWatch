@@ -58,7 +58,7 @@ for file in root.rglob("*.swift"):
     for call in re.findall(r'(?<![\w.])(?:t|button)\(([^)]*)', source):
         head = call.split('", ')[0] + '"' if '", ' in call else call
         used |= set(re.findall(r'"([a-z][a-z_0-9]+)"', head))
-used |= {"range_day", "range_week", "range_month", "range_year", "price_open", "price_high", "price_low", "price_close"}
+used |= {"range_hours", "range_day", "range_week", "range_month", "range_year", "price_open", "price_high", "price_low", "price_close"}
 
 for lang, table in tables.items():
     missing = used - table.keys()

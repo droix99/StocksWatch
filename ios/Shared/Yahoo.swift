@@ -57,7 +57,7 @@ enum Yahoo {
     static let home = "https://finance.yahoo.com/"
 
     static func latest(_ symbol: String, crypto: Bool) async throws -> Quote { try await load(symbol, crypto, last: crypto ? 86_400 : nil, "range=1d&interval=15m") }
-    static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote { 
+    static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote {
         try await load(symbol, crypto, last: range == .hours ? 14_400 : crypto && range == .day ? 86_400 : nil, range.query)
     }
 
