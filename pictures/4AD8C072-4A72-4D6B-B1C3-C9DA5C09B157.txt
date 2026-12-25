@@ -1,5 +1,0 @@
-Query chain:
- →Find: Target Application 'com.stockswatch.app'
-  ↪︎Find: Descendants matching type Button
-    ↪︎Find: Elements matching predicate 'label CONTAINS "Bitcoin"'
-      ↪︎Find: First Match
