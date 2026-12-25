@@ -208,7 +208,7 @@ private struct Detail: View {
     private func time(_ seconds: Int, long: Bool) -> String {
         let f = DateFormatter()
         let template = switch shown {
-        case .day: "jmm"
+        case .hours, .day: "jmm"
         case .week: long ? "EEEdjmm" : "EEE"
         case .month: long ? "EEEdMMM" : "dMMM"
         case .year: long ? "dMMMyyyy" : "MMMyy"

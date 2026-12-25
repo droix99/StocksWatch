@@ -1,4 +1,6 @@
-**New in 1.7:** crypto prices from Binance, the source and time beside each price, news on Yahoo Finance, and a notice when a new version is out.
+**New in 1.8:** a chart of the last 4 hours, minute by minute.
+
+**Coming from 1.5 or earlier on Android?** Those versions had another signing key, so Android refuses the update. Export your data in 1.5 (Settings, Your data), uninstall it, install 1.8 and import the file. Uninstalling without an export deletes your list and wallet.
 
 **Android 8 or later:** download the `.apk` file on your phone and open it. Android asks you to allow the installation from this source.
 
@@ -6,7 +8,9 @@
 
 ---
 
-**Novo v 1.7:** cene kripta z Binance, vir in ura ob ceni, novice na Yahoo Finance in obvestilo, ko izide nova različica.
+**Novo v 1.8:** graf zadnjih 4 ur, minuto za minuto.
+
+**Imaš na Androidu še 1.5 ali starejšo?** Te različice so imele drug podpisni ključ, zato Android posodobitev zavrne. V 1.5 izvozi podatke (Nastavitve, Tvoji podatki), jo odstrani, namesti 1.8 in datoteko uvozi. Če odstraniš brez izvoza, izgubiš seznam in denarnico.
 
 **Android 8 ali novejši:** na telefonu prenesi datoteko `.apk` in jo odpri. Android te vpraša za dovoljenje za namestitev iz tega vira.
 

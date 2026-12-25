@@ -128,6 +128,8 @@ class LogicTest {
         val closing = day.take(50) + flat(99_999, 60.0)
         assertEquals(day.take(50).endingAt(60.0), closing.merged(300))
         assertEquals(listOf(flat(1, 5.0)), listOf(flat(1, 5.0), flat(2, 5.0)).merged(300))
+        val hours = List(240) { flat(36_000L + it * 60, if (it < 200) it.toDouble() else 200.0) } // a quiet last hour stays
+        assertEquals(List(48) { 36_000L + it * 300 }, hours.merged(60).map { it.time })
         assertEquals(290.0, day.endingAt(290.0).last().let { assertEquals(290.0, it.high, 0.0); it.close }, 0.0)
     }
 

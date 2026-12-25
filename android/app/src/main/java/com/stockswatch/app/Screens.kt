@@ -625,7 +625,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
     fun time(seconds: Long, long: Boolean): String {
         val clock = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
         val skeleton = when (shown) {
-            Range.Day -> clock
+            Range.Hours, Range.Day -> clock
             Range.Week -> if (long) "EEEd$clock" else "EEE"
             Range.Month -> if (long) "EEEdMMM" else "dMMM"
             Range.Year -> if (long) "dMMMyyyy" else "MMMyy"

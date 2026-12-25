@@ -19,6 +19,7 @@ data class Quote(
 
 /** [step] is the time between two candles in seconds. */
 enum class Range(val label: Int, val query: String, val step: Long) {
+    Hours(R.string.range_hours, "range=1d&interval=1m", 60),
     Day(R.string.range_day, "range=1d&interval=5m", 300),
     Week(R.string.range_week, "range=5d&interval=30m", 1800),
     Month(R.string.range_month, "range=1mo&interval=1d", 86_400),
@@ -31,15 +32,15 @@ object Yahoo {
     const val HOME = "https://finance.yahoo.com/"
     private val hosts = listOf("query1", "query2")
 
-    suspend fun latest(symbol: String, crypto: Boolean) = load(symbol, crypto, day = true, "range=1d&interval=15m")
+    suspend fun latest(symbol: String, crypto: Boolean) = load(symbol, crypto, if (crypto) DAY else null, "range=1d&interval=15m")
 
-    suspend fun chart(symbol: String, crypto: Boolean, range: Range) = load(symbol, crypto, range == Range.Day, range.query)
+    suspend fun chart(symbol: String, crypto: Boolean, range: Range) = load(symbol, crypto, if (range == Range.Hours) 14_400 else if (crypto && range == Range.Day) DAY else null, range.query)
 
-    private suspend fun load(symbol: String, crypto: Boolean, day: Boolean, dayQuery: String): Quote {
-        // A crypto "day" starts at UTC midnight, but its change is over 24 h: take 2 days and cut.
-        val cut = crypto && day
-        val query = if (cut) dayQuery.replace("range=1d", "range=2d") else dayQuery
-        return parseChart(get("/v8/finance/chart/${enc(symbol)}?$query"), lastSeconds = if (cut) 86_400 else null)
+    /** Keeps the [last] seconds. */
+    private suspend fun load(symbol: String, crypto: Boolean, last: Long?, dayQuery: String): Quote {
+        // The day of crypto starts at UTC midnight, so the last hours need 2 days.
+        val query = if (last != null && crypto) dayQuery.replace("range=1d", "range=2d") else dayQuery
+        return parseChart(get("/v8/finance/chart/${enc(symbol)}?$query"), lastSeconds = last)
     }
 
     suspend fun search(text: String): List<Hit> =
@@ -93,10 +94,11 @@ fun List<Candle>.merged(step: Long, max: Int = 60): List<Candle> {
     if (step >= 86_400) return this
     val end = last()
     // At the close Yahoo repeats the last price as a point of its own, which would be an empty candle.
-    if (size > 1 && end.high == end.low) return dropLast(1).endingAt(end.close).merged(step, max)
+    // A single minute can well be empty.
+    if (step >= 300 && size > 1 && end.high == end.low) return dropLast(1).endingAt(end.close).merged(step, max)
     if (size <= max) return this
     val start = first().time / 900 * 900 // whole quarter hours, so candles start at 14:30 and not 14:37
-    val groups = listOf(2, 3, 6, 12, 24).map { n -> groupBy { (it.time - start) / (step * n) }.values }
+    val groups = (if (step == 60L) listOf(5) else listOf(2, 3, 6, 12, 24)).map { n -> groupBy { (it.time - start) / (step * n) }.values }
     return (groups.firstOrNull { it.size <= max } ?: groups.last()).map { g ->
         Candle(g.first().time, g.first().open, g.maxOf { it.high }, g.minOf { it.low }, g.last().close)
     }

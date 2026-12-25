@@ -25,6 +25,7 @@
     <string name="quantity">Cantidad que tienes</string>
     <string name="add_quantity">Añadir cantidad</string>
     <string name="edit_quantity">Editar</string>
+    <string name="range_hours">4 h</string>
     <string name="range_day">1D</string>
     <string name="range_week">1S</string>
     <string name="range_month">1M</string>

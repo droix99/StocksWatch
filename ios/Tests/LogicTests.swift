@@ -137,6 +137,8 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(few.merged(300), few)
         XCTAssertEqual((few + [flat(99_999, 60)]).merged(300), few.ending(at: 60))
         XCTAssertEqual(day.ending(at: 290).last?.high, 290)
+        let hours: [Candle] = (0..<240).map { (i: Int) -> Candle in flat(36_000 + i * 60, i < 200 ? Double(i) : 200) } // a quiet last hour stays
+        XCTAssertEqual(hours.merged(60).map(\.time), (0..<48).map { 36_000 + $0 * 300 })
     }
 
     func testAxisStepsAreRound() {

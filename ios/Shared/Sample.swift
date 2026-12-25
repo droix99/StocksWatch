@@ -13,7 +13,7 @@ enum Sample {
         }
         if url.path.contains("releases") { return json(["tag_name": "v9.9"]) }
         let day = 86_400
-        let steps = ["5m": 300, "15m": 900, "30m": 1800, "1d": day, "1wk": 7 * day, "1w": 7 * day]
+        let steps = ["1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1d": day, "1wk": 7 * day, "1w": 7 * day]
         let step = steps[query("interval")] ?? 300
         let now = Int(Date.now.timeIntervalSince1970) / 300 * 300
         if url.path.contains("klines") { // the form of Binance

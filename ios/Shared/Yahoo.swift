@@ -27,11 +27,12 @@ struct Quote: Equatable {
 }
 
 enum ChartRange: String, CaseIterable, Identifiable {
-    case day, week, month, year
+    case hours, day, week, month, year
     var id: String { rawValue }
     var label: String { "range_" + rawValue }
     var query: String {
         switch self {
+        case .hours: "range=1d&interval=1m"
         case .day: "range=1d&interval=5m"
         case .week: "range=5d&interval=30m"
         case .month: "range=1mo&interval=1d"
@@ -41,6 +42,7 @@ enum ChartRange: String, CaseIterable, Identifiable {
     /// The time between two candles in seconds.
     var step: Int {
         switch self {
+        case .hours: 60
         case .day: 300
         case .week: 1800
         case .month: 86_400
@@ -54,14 +56,16 @@ enum Yahoo {
     static let name = "Yahoo Finance"
     static let home = "https://finance.yahoo.com/"
 
-    static func latest(_ symbol: String, crypto: Bool) async throws -> Quote { try await load(symbol, crypto, day: true, "range=1d&interval=15m") }
-    static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote { try await load(symbol, crypto, day: range == .day, range.query) }
+    static func latest(_ symbol: String, crypto: Bool) async throws -> Quote { try await load(symbol, crypto, last: crypto ? 86_400 : nil, "range=1d&interval=15m") }
+    static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote { 
+        try await load(symbol, crypto, last: range == .hours ? 14_400 : crypto && range == .day ? 86_400 : nil, range.query)
+    }
 
-    private static func load(_ symbol: String, _ crypto: Bool, day: Bool, _ query: String) async throws -> Quote {
-        // A crypto "day" starts at UTC midnight, but its change is over 24 h: take 2 days and cut.
-        let cut = crypto && day
-        let query = cut ? query.replacingOccurrences(of: "range=1d", with: "range=2d") : query
-        return try parseChart(await get("/v8/finance/chart/\(encode(symbol))?\(query)"), lastSeconds: cut ? 86_400 : nil)
+    /// Keeps the `last` seconds.
+    private static func load(_ symbol: String, _ crypto: Bool, last: Int?, _ query: String) async throws -> Quote {
+        // The day of crypto starts at UTC midnight, so the last hours need 2 days.
+        let query = last != nil && crypto ? query.replacingOccurrences(of: "range=1d", with: "range=2d") : query
+        return try parseChart(await get("/v8/finance/chart/\(encode(symbol))?\(query)"), lastSeconds: last)
     }
 
     static func search(_ text: String) async throws -> [Hit] {
@@ -129,14 +133,15 @@ extension [Candle] {
     func merged(_ step: Int, most: Int = 60) -> [Candle] {
         guard step < 86_400, let first, let end = last else { return self }
         // At the close Yahoo repeats the last price as a point of its own, which would be an empty candle.
-        if count > 1 && end.high == end.low { return dropLast().ending(at: end.close).merged(step, most: most) }
+        // A single minute can well be empty.
+        if step >= 300 && count > 1 && end.high == end.low { return dropLast().ending(at: end.close).merged(step, most: most) }
         if count <= most { return self }
         let start = first.time / 900 * 900 // whole quarter hours, so candles start at 14:30 and not 14:37
         func groups(_ n: Int) -> [[Candle]] {
             Dictionary(grouping: self) { ($0.time - start) / (step * n) }.sorted { $0.key < $1.key }.map(\.value)
         }
-        let sizes = [2, 3, 6, 12, 24]
-        let joined = sizes.lazy.map(groups).first { $0.count <= most } ?? groups(24)
+        let sizes = step == 60 ? [5] : [2, 3, 6, 12, 24]
+        let joined = sizes.lazy.map(groups).first { $0.count <= most } ?? groups(sizes[sizes.count - 1])
         return joined.map { g in
             Candle(time: g[0].time, open: g[0].open, high: g.map(\.high).max()!, low: g.map(\.low).min()!, close: g[g.count - 1].close)
         }

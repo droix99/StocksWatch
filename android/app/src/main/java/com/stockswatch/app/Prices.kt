@@ -66,6 +66,7 @@ object Binance {
     suspend fun chart(pair: String, range: Range): Quote {
         val year = parseKlines(candles(pair, "1w", 53))
         val quote = when (range) {
+            Range.Hours -> parseKlines(candles(pair, "1m", 240))
             Range.Day -> parseKlines(candles(pair, "5m", 288))
             Range.Week -> parseKlines(candles(pair, "30m", 336))
             Range.Month -> parseKlines(candles(pair, "1d", 30))

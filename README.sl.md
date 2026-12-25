@@ -2,7 +2,7 @@
 
 [English](README.md) | **Slovenščina**
 
-Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf, widget, alarmi ob ciljni ceni ali dnevnem premiku, denarnica z dobičkom, izvoz in uvoz podatkov, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
+Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf od 4 ur do enega leta, widget, alarmi ob ciljni ceni ali dnevnem premiku, denarnica z dobičkom, izvoz in uvoz podatkov, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
 
 **[Prenesi zadnjo različico](https://github.com/droix99/StocksWatch/releases/latest)**: APK za Android, IPA za iPhone.
 
@@ -65,7 +65,7 @@ Namestitev iz Windows, na primer s Sideloadly:
 
 1. Zvišaj različico v `android/app/build.gradle.kts` in `ios/project.yml` ter počakaj, da GitHub zgradi IPA.
 2. Podpisani APK pošlji kot `StocksWatch.apk` na vejo `output-apk`.
-3. Dopolni `.github/release.md` in pošlji oznako, na primer `v1.7`. `.github/workflows/release.yml` obe datoteki objavi kot izdajo. Aplikacija enkrat na dan preveri zadnjo izdajo in jo ponudi, kar deluje le, ko je repozitorij javen.
+3. Dopolni `.github/release.md` in pošlji oznako, na primer `v1.8`. `.github/workflows/release.yml` obe datoteki objavi kot izdajo. Aplikacija enkrat na dan preveri zadnjo izdajo in jo ponudi, kar deluje le, ko je repozitorij javen.
 
 Ključa ne smeš izgubiti: brez njega nove različice ni mogoče namestiti čez staro. Tudi `applicationId` mora ostati enak.
 

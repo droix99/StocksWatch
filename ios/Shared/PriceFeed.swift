@@ -77,6 +77,7 @@ enum Binance {
     static func chart(_ pair: String, _ range: ChartRange) async throws -> Quote {
         let year = try parseKlines(await candles(pair, "1w", 53))
         var quote = switch range {
+        case .hours: try parseKlines(await candles(pair, "1m", 240))
         case .day: try parseKlines(await candles(pair, "5m", 288))
         case .week: try parseKlines(await candles(pair, "30m", 336))
         case .month: try parseKlines(await candles(pair, "1d", 30))

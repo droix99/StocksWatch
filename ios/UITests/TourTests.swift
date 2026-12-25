@@ -77,6 +77,9 @@ final class TourTests: XCTestCase {
         if chart.exists { chart.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap() }
         shot("07-odcitek")
         tap("Svečni graf")
+        tap("4 h")
+        sleep(2)
+        shot("08a-4-ure")
         tap("1M")
         sleep(2)
         shot("08-svece")

@@ -170,6 +170,6 @@ data class AppState(
     }
 }
 
-private const val DAY = 86_400L
+const val DAY = 86_400L
 
 fun JSONArray.objects() = List(length()) { getJSONObject(it) }
