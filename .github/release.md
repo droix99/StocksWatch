@@ -1,4 +1,4 @@
-**New in 1.8:** a chart of the last 4 hours, minute by minute.
+**New in 1.8:** a chart of the last 4 hours, minute by minute. The app refreshes prices every 1, 5 or 15 minutes.
 
 **Coming from 1.5 or earlier on Android?** Those versions had another signing key, so Android refuses the update. Export your data in 1.5 (Settings, Your data), uninstall it, install 1.8 and import the file. Uninstalling without an export deletes your list and wallet.
 
@@ -8,7 +8,7 @@
 
 ---
 
-**Novo v 1.8:** graf zadnjih 4 ur, minuto za minuto.
+**Novo v 1.8:** graf zadnjih 4 ur, minuto za minuto. Aplikacija cene osveži na 1, 5 ali 15 minut.
 
 **Imaš na Androidu še 1.5 ali starejšo?** Te različice so imele drug podpisni ključ, zato Android posodobitev zavrne. V 1.5 izvozi podatke (Nastavitve, Tvoji podatki), jo odstrani, namesti 1.8 in datoteko uvozi. Če odstraniš brez izvoza, izgubiš seznam in denarnico.
 

@@ -141,7 +141,7 @@ extension AppState {
         display = try c.decode(String.self, forKey: .display)
         updatedAt = try c.value(.updatedAt, 0)
         disclaimerSeen = try c.value(.disclaimerSeen, false)
-        appSeconds = try c.value(.appSeconds, 60)
+        appSeconds = try max(60, c.value(.appSeconds, 60)) // it could be 30 until 1.7
         backgroundMinutes = try c.value(.backgroundMinutes, 15)
         candles = try c.value(.candles, false)
         appTheme = try c.value(.appTheme, 0)
@@ -166,7 +166,7 @@ extension AppState {
         var ids = Set<Int64>()
         s.alerts = s.alerts.filter { seen.contains($0.symbol) && ids.insert($0.id).inserted }
         s.usdRates["USD"] = 1
-        if ![30, 60, 300].contains(s.appSeconds) { s.appSeconds = 60 }
+        if ![60, 300, 900].contains(s.appSeconds) { s.appSeconds = 60 }
         if ![15, 30, 60].contains(s.backgroundMinutes) { s.backgroundMinutes = 15 }
         s.appTheme = min(max(s.appTheme, 0), 2)
         s.widgetTheme = min(max(s.widgetTheme, 0), 2)

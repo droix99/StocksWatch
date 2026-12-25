@@ -846,7 +846,7 @@ private fun SettingsScreen(state: AppState, scroll: ScrollState = rememberScroll
     }
 
     Panel(stringResource(R.string.refresh_title)) {
-        Choice(stringResource(R.string.refresh_app), listOf(Option(30, "30 s"), Option(60, "1 min"), Option(300, "5 min")), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
+        Choice(stringResource(R.string.refresh_app), listOf(Option(60, "1 min"), Option(300, "5 min"), Option(900, "15 min")), state.appSeconds) { s -> Repo.update { it.copy(appSeconds = s) } }
         Choice(stringResource(R.string.refresh_background), listOf(Option(15, "15 min"), Option(30, "30 min"), Option(60, "60 min")), state.backgroundMinutes, Repo::setBackgroundMinutes)
         Text(stringResource(R.string.refresh_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -139,7 +139,7 @@ data class AppState(
                 display = o.getString("display"),
                 updatedAt = o.getLong("updatedAt"),
                 disclaimerSeen = o.getBoolean("disclaimerSeen"),
-                appSeconds = o.optInt("appSeconds", 60), // missing in data saved by 1.0
+                appSeconds = o.optInt("appSeconds", 60).coerceAtLeast(60), // missing in data saved by 1.0, and 30 until 1.7
                 backgroundMinutes = o.optInt("backgroundMinutes", 15),
                 candles = o.optBoolean("candles"),
                 appTheme = o.optInt("appTheme"),
@@ -161,7 +161,7 @@ data class AppState(
                 assets = s.assets.distinctBy { it.symbol },
                 alerts = s.alerts.filter { it.symbol in symbols }.distinctBy { it.id },
                 usdRates = s.usdRates + ("USD" to 1.0),
-                appSeconds = s.appSeconds.takeIf { it in setOf(30, 60, 300) } ?: 60,
+                appSeconds = s.appSeconds.takeIf { it in setOf(60, 300, 900) } ?: 60,
                 backgroundMinutes = s.backgroundMinutes.takeIf { it in setOf(15, 30, 60) } ?: 15,
                 appTheme = s.appTheme.coerceIn(0, 2),
                 widgetTheme = s.widgetTheme.coerceIn(0, 2),

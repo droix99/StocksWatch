@@ -20,7 +20,7 @@ struct SettingsScreen: View {
                             if !Store.isShared { Text(t("widget_no_group")).note() }
                         }
                         Panel(title: t("refresh_title")) {
-                            choice(t("refresh_app"), [(30, "30 s"), (60, "1 min"), (300, "5 min")], repo.state.appSeconds) { v in repo.update { $0.appSeconds = v } }
+                            choice(t("refresh_app"), [(60, "1 min"), (300, "5 min"), (900, "15 min")], repo.state.appSeconds) { v in repo.update { $0.appSeconds = v } }
                             Text(t("refresh_info")).note()
                         }
                         DataPanel()

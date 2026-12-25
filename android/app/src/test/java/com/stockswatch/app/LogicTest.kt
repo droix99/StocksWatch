@@ -65,7 +65,7 @@ class LogicTest {
     }
 
     @Test fun importRefusesWhatWouldCrashLater() {
-        val good = state.copy(alerts = listOf(Alert(1, "AAPL", true, 5.0, "USD")), appSeconds = 30, appTheme = 2)
+        val good = state.copy(alerts = listOf(Alert(1, "AAPL", true, 5.0, "USD")), appSeconds = 300, appTheme = 2)
         assertEquals(good, AppState.fromFile(good.toJson()))
         val odd = good.copy(assets = listOf(aapl, aapl), alerts = good.alerts + good.alerts + Alert(2, "GONE", true, 5.0, "USD"), appSeconds = 1, backgroundMinutes = 0, appTheme = 9)
         assertEquals(AppState(listOf(aapl), good.alerts, rates, "EUR", appTheme = 2), AppState.fromFile(odd.toJson()))
@@ -85,7 +85,8 @@ class LogicTest {
         val old = state.toJson().replace(Regex(""""(appSeconds|backgroundMinutes|candles|appTheme|widgetTheme|hideAmounts|cost|costCurrency|daily|firedAt)":"?[\w.]+"?,?"""), "").replace(",}", "}")
         assertTrue("appSeconds" !in old && "backgroundMinutes" !in old)
         assertEquals(state, AppState.fromJson(old))
-        val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 30, backgroundMinutes = 60, candles = true, hideAmounts = true)
+        assertEquals(60, AppState.fromJson(state.copy(appSeconds = 30).toJson()).appSeconds)
+        val changed = state.copy(appTheme = 2, widgetTheme = 1, appSeconds = 300, backgroundMinutes = 60, candles = true, hideAmounts = true)
         assertEquals(changed, AppState.fromJson(changed.toJson()))
     }
 

@@ -75,7 +75,7 @@ final class LogicTests: XCTestCase {
         func json(_ s: AppState) -> Data { try! JSONEncoder().encode(s) }
         let good = with(state) {
             $0.alerts = [Alert(id: 1, symbol: "AAPL", above: true, target: 5, currency: "USD")]
-            $0.appSeconds = 30
+            $0.appSeconds = 300
             $0.appTheme = 2
         }
         XCTAssertEqual(try AppState.fromFile(json(good)), good)
@@ -100,7 +100,7 @@ final class LogicTests: XCTestCase {
         let s = try AppState.fromFile(Data(file.utf8))
         XCTAssertEqual(s.assets, [Asset(symbol: "BTC-USD", name: "Bitcoin", crypto: true, currency: "USD", price: 47757.39, changePct: 0.8, spark: [47000, 47757.39], qty: 0.5, cost: 40000)])
         XCTAssertEqual(s.alerts, [Alert(id: 1_766_563_620_001, symbol: "BTC-USD", above: false, target: 5, currency: "EUR", daily: true, firedAt: 1_766_563_600)])
-        XCTAssertEqual([s.appSeconds, s.backgroundMinutes, s.appTheme, s.widgetTheme], [30, 60, 2, 1])
+        XCTAssertEqual([s.appSeconds, s.backgroundMinutes, s.appTheme, s.widgetTheme], [60, 60, 2, 1])
         XCTAssertEqual(s.assets[0].ticker, "BTC")
         let first = #"{"display":"USD","updatedAt":5,"disclaimerSeen":true,"usdRates":{"USD":1},"assets":[{"symbol":"AAPL","name":"Apple","crypto":false,"currency":"USD","price":200,"changePct":25,"spark":[1,2],"qty":2}],"alerts":[]}"#
         XCTAssertEqual(try AppState.fromFile(Data(first.utf8)), AppState(assets: [aapl], display: "USD", updatedAt: 5, disclaimerSeen: true))
