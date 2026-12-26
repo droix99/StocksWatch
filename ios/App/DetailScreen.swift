@@ -152,9 +152,13 @@ private struct Detail: View {
                 }
             }
             .frame(maxWidth: .infinity).frame(height: 260)
-            Segments(options: ChartRange.allCases.map { Option(value: $0, label: t($0.label)) }, selected: range, stretch: true) { range = $0 }
-                .padding(.top, 16)
-            Credit(source: a.source, updatedAt: a.updatedAt > 0 ? a.updatedAt : state.updatedAt).padding(.top, 12)
+            VStack(spacing: 6) {
+                ForEach([ChartRange.allCases.prefix(5), ChartRange.allCases.dropFirst(5)], id: \.first) { row in
+                    Segments(options: row.map { Option(value: $0, label: t($0.label)) }, selected: range, stretch: true) { range = $0 }
+                }
+            }
+            .padding(.top, 16)
+            Credit(source: chart.map { $0.quote.source == a.source ? a.source : "\(a.source), \($0.quote.source)" } ?? a.source, updatedAt: a.updatedAt > 0 ? a.updatedAt : state.updatedAt).padding(.top, 12)
         }
     }
 
@@ -210,8 +214,9 @@ private struct Detail: View {
         let template = switch shown {
         case .hours, .day: "jmm"
         case .week: long ? "EEEdjmm" : "EEE"
-        case .month: long ? "EEEdMMM" : "dMMM"
-        case .year: long ? "dMMMyyyy" : "MMMyy"
+        case .month, .quarter, .ytd: long ? "EEEdMMM" : "dMMM"
+        case .year, .years: long ? "dMMMyyyy" : "MMMyy"
+        case .all: long ? "MMMyyyy" : "MMMyy"
         }
         f.setLocalizedDateFormatFromTemplate(template)
         return f.string(from: Date(timeIntervalSince1970: Double(seconds)))

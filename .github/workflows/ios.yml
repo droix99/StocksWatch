@@ -44,6 +44,7 @@ jobs:
       - name: Tests
         if: matrix.part == 'tests'
         run: |
+          xcrun simctl bootstatus 'iPhone 17' -b # some computers do not list it before it runs
           xcodebuild -project StocksWatch.xcodeproj -scheme StocksWatch -destination 'platform=iOS Simulator,name=iPhone 17' \
             -derivedDataPath build/test -resultBundlePath build/result.xcresult -parallel-testing-enabled NO test > out/test.log 2>&1
       - name: Results

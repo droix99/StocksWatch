@@ -7,6 +7,8 @@ import org.json.JSONException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 private val io = Dispatchers.IO.limitedParallelism(6)
 
@@ -28,7 +30,7 @@ object Prices {
     /** The latest price with a coarse day of prices, light enough to ask for often. */
     suspend fun latest(symbol: String, crypto: Boolean) = either(symbol, crypto, { Binance.latest(it) }) { Yahoo.latest(symbol, crypto) }
 
-    suspend fun chart(symbol: String, crypto: Boolean, range: Range) = either(symbol, crypto, { Binance.chart(it, range) }) { Yahoo.chart(symbol, crypto, range) }
+    suspend fun chart(symbol: String, crypto: Boolean, range: Range) = if (range == Range.All) Yahoo.chart(symbol, crypto, range) else either(symbol, crypto, { Binance.chart(it, range) }) { Yahoo.chart(symbol, crypto, range) }
 
     private suspend fun either(symbol: String, crypto: Boolean, binance: suspend (String) -> Quote, yahoo: suspend () -> Quote): Quote {
         val pair = (if (crypto) Binance.pair(symbol) else null) ?: return yahoo()
@@ -70,10 +72,18 @@ object Binance {
             Range.Day -> parseKlines(candles(pair, "5m", 288))
             Range.Week -> parseKlines(candles(pair, "30m", 336))
             Range.Month -> parseKlines(candles(pair, "1d", 30))
+            Range.Quarter -> parseKlines(whole(pair, "1d", 92))
+            Range.Ytd -> parseKlines(whole(pair, "1d", LocalDate.now(ZoneOffset.UTC).dayOfYear)).sinceNewYear(true)
             Range.Year -> year
+            Range.Years -> parseKlines(whole(pair, "1w", 262))
+            Range.All -> throw IOException("Yahoo goes further back")
         }
         return quote.copy(yearLow = year.candles.minOf { it.low }, yearHigh = year.candles.maxOf { it.high })
     }
+
+    /** Fails for a coin that Binance has not had for that long, so that Yahoo's longer history is used. */
+    private suspend fun whole(pair: String, interval: String, count: Int) =
+        candles(pair, interval, count).also { if (JSONArray(it).length() < count) throw IOException("Binance has a shorter history") }
 
     private suspend fun candles(pair: String, interval: String, count: Int) =
         httpGet("https://data-api.binance.vision/api/v3/klines?symbol=$pair&interval=$interval&limit=$count")

@@ -84,7 +84,7 @@ fun PriceChart(
     fun label(v: Double, d: Int) = number.apply { minimumFractionDigits = d; maximumFractionDigits = d }.format(v)
     val ticks = generateSequence(ceil(low / step)) { it + 1 }.map { it * step }.takeWhile { it <= high }.toList()
     val tickLabels = ticks.map { measurer.measure(label(it, digits), small) }
-    val tag = measurer.measure(label(price, maxOf(digits, if (price >= 1000) 0 else 2)), small.copy(color = colors.surface, fontWeight = FontWeight.Bold))
+    val tag = measurer.measure(label(price, maxOf(digits, if (price >= 1000) 0 else maxOf(2, 2 - floor(log10(price)).toInt()))), small.copy(color = colors.surface, fontWeight = FontWeight.Bold))
     val gap = with(LocalDensity.current) { 6.dp.toPx() }
     val axis = maxOf(tickLabels.maxOfOrNull { it.size.width } ?: 0, tag.size.width) + 2 * gap
 

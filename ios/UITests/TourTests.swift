@@ -84,6 +84,13 @@ final class TourTests: XCTestCase {
         tap("4 h")
         sleep(2)
         shot("08a-4-ure")
+        for (range, name) in [("3M", "08b-3m"), ("YTD", "08c-ytd"), ("5L", "08d-5-let"), ("Vse", "08e-vse")] {
+            tap(range)
+            sleep(2)
+            XCTAssertFalse(app.staticTexts["Grafa ni bilo mogoče naložiti."].exists)
+            shot(name)
+        }
+        XCTAssertTrue(app.staticTexts["Cene: Binance, Yahoo Finance"].exists)
         tap("1M")
         sleep(2)
         shot("08-svece")

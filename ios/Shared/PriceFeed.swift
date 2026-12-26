@@ -29,7 +29,7 @@ enum PriceFeed {
     }
 
     static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote {
-        if crypto, let pair = Binance.pair(symbol), let quote = try? await Binance.chart(pair, range) { return quote }
+        if crypto, range != .all, let pair = Binance.pair(symbol), let quote = try? await Binance.chart(pair, range) { return quote }
         try Task.checkCancellation()
         return try await Yahoo.chart(symbol, crypto: crypto, range)
     }
@@ -81,11 +81,28 @@ enum Binance {
         case .day: try parseKlines(await candles(pair, "5m", 288))
         case .week: try parseKlines(await candles(pair, "30m", 336))
         case .month: try parseKlines(await candles(pair, "1d", 30))
+        case .quarter: try parseKlines(await whole(pair, "1d", 92))
+        case .ytd: try parseKlines(await whole(pair, "1d", utcDayOfYear())).sinceNewYear(crypto: true)
         case .year: year
+        case .years: try parseKlines(await whole(pair, "1w", 262))
+        case .all: throw URLError(.unsupportedURL) // Yahoo goes further back
         }
         quote.yearLow = year.candles.map(\.low).min()
         quote.yearHigh = year.candles.map(\.high).max()
         return quote
+    }
+
+    private static func utcDayOfYear() -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar.ordinality(of: .day, in: .year, for: .now) ?? 1
+    }
+
+    /// Fails for a coin that Binance has not had for that long, so that Yahoo's longer history is used.
+    private static func whole(_ pair: String, _ interval: String, _ count: Int) async throws -> Data {
+        let data = try await candles(pair, interval, count)
+        guard let rows = try JSONSerialization.jsonObject(with: data) as? [Any], rows.count >= count else { throw URLError(.resourceUnavailable) }
+        return data
     }
 
     private static func candles(_ pair: String, _ interval: String, _ count: Int) async throws -> Data {

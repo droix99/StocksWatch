@@ -103,9 +103,9 @@ class LogicTest {
 
     @Test fun parsesChart() {
         val pence = parseChart(chart(""""currency":"GBp","regularMarketPrice":1200,"regularMarketTime":100,"chartPreviousClose":1000"""))
-        assertEquals(Quote("GBP", 12.0, 20.0, listOf(flat(0, 10.0), flat(100, 12.0)), time = 100), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
+        assertEquals(Quote("GBP", 12.0, 20.0, listOf(flat(0, 10.0), flat(100, 12.0)), time = 100, before = 10.0), pence.copy(changePct = Math.round(pence.changePct).toDouble()))
         val cut = parseChart(chart(""""currency":"USD","regularMarketPrice":1200,"regularMarketTime":100,"regularMarketChangePercent":3.9,"chartPreviousClose":1"""), lastSeconds = 60)
-        assertEquals(Quote("USD", 1200.0, 3.9, listOf(flat(100, 1200.0)), time = 100), cut)
+        assertEquals(Quote("USD", 1200.0, 3.9, listOf(flat(100, 1200.0)), time = 100, before = 1.0), cut)
     }
 
     private fun flat(time: Long, price: Double) = Candle(time, price, price, price, price)
@@ -132,6 +132,28 @@ class LogicTest {
         val hours = List(240) { flat(36_000L + it * 60, if (it < 200) it.toDouble() else 200.0) } // a quiet last hour stays
         assertEquals(List(48) { 36_000L + it * 300 }, hours.merged(60).map { it.time })
         assertEquals(290.0, day.endingAt(290.0).last().let { assertEquals(290.0, it.high, 0.0); it.close }, 0.0)
+    }
+
+    @Test fun joinsLongHistoriesByCount() {
+        val years = List(345) { i -> Candle(i * 2_592_000L, i + 1.0, i + 3.0, i + 0.5, i + 2.0) }
+        val merged = years.merged(Range.All.step)
+        assertEquals(58, merged.size)
+        assertEquals(Candle(0, 1.0, 8.0, 0.5, 7.0), merged.first())
+        assertEquals(years.last().close, merged.last().close, 0.0)
+        assertEquals(years.take(53), years.take(53).merged(Range.Year.step))
+    }
+
+    @Test fun yearStartsAtTheLastPriceOfTheOldOne() {
+        val days = listOf(Candle(10 * DAY, 11.0, 13.0, 10.0, 12.0), Candle(11 * DAY, 12.0, 14.0, 11.0, 13.0))
+        val q = Quote("EUR", 13.0, 0.0, days, time = 12 * DAY, before = 10.0)
+        assertEquals(listOf(flat(9 * DAY, 10.0)) + days, q.sinceNewYear(false).candles)
+        assertEquals(listOf(flat(9 * DAY, 11.0)) + days, q.sinceNewYear(true).candles)
+        assertEquals(listOf(10.0, 13.0), q.copy(candles = emptyList()).sinceNewYear(false).closes) // the first of January
+    }
+
+    @Test fun skipsPricesOfZeroButNotTheSixties() {
+        val json = """{"chart":{"result":[{"meta":{"currency":"USD","regularMarketPrice":3},"timestamp":[-100,-50,2],"indicators":{"quote":[{"open":[0,0,2],"high":[0,2,4],"low":[0,0,1],"close":[0,2,3]}]}}]}}"""
+        assertEquals(listOf(flat(-50, 2.0), Candle(2, 2.0, 4.0, 1.0, 3.0)), parseChart(json).candles)
     }
 
     @Test fun axisStepsAreRound() {

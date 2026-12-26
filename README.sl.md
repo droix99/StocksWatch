@@ -2,7 +2,7 @@
 
 [English](README.md) | **Slovenščina**
 
-Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf od 4 ur do enega leta, widget, alarmi ob ciljni ceni ali dnevnem premiku, denarnica z dobičkom, izvoz in uvoz podatkov, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
+Preprosta aplikacija za spremljanje delnic in kripta: seznam z grafi in ročnim razvrščanjem, črtni in svečni graf od 4 ur do celotne zgodovine, widget, alarmi ob ciljni ceni ali dnevnem premiku, denarnica z dobičkom, izvoz in uvoz podatkov, preklop USD/EUR, svetla in temna tema (posebej za aplikacijo in widget), šest jezikov (en, sl, hr, de, it, es).
 
 **[Prenesi zadnjo različico](https://github.com/droix99/StocksWatch/releases/latest)**: APK za Android, IPA za iPhone.
 

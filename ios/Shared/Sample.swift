@@ -13,7 +13,7 @@ enum Sample {
         }
         if url.path.contains("releases") { return json(["tag_name": "v9.9"]) }
         let day = 86_400
-        let steps = ["1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1d": day, "1wk": 7 * day, "1w": 7 * day]
+        let steps = ["1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1d": day, "1wk": 7 * day, "1w": 7 * day, "1mo": 30 * day]
         let step = steps[query("interval")] ?? 300
         let now = Int(Date.now.timeIntervalSince1970) / 300 * 300
         if url.path.contains("klines") { // the form of Binance
@@ -31,7 +31,7 @@ enum Sample {
             return json(rows)
         }
         let symbol = url.path.split(separator: "/").last.map(String.init) ?? ""
-        let span = ["1d": day, "2d": 2 * day, "5d": 5 * day, "1mo": 30 * day, "1y": 365 * day][query("range")] ?? day
+        let span = ["1d": day, "2d": 2 * day, "5d": 5 * day, "1mo": 30 * day, "3mo": 91 * day, "ytd": 300 * day, "1y": 365 * day, "5y": 1826 * day, "max": 9000 * day][query("range")] ?? day
         let times = Array(stride(from: now - span, through: now, by: step))
         let closes = times.map { price(symbol, $0) }
         let opens = times.map { price(symbol, $0 - step) }

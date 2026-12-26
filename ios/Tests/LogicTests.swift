@@ -118,7 +118,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(pence.changePct, 20, accuracy: 1e-9)
         XCTAssertEqual(pence.candles, [flat(0, 10), flat(100, 12)])
         let cut = try parseChart(chart(#""currency":"USD","regularMarketPrice":1200,"regularMarketTime":100,"regularMarketChangePercent":3.9,"chartPreviousClose":1"#), lastSeconds: 60)
-        XCTAssertEqual(cut, Quote(currency: "USD", price: 1200, changePct: 3.9, candles: [flat(100, 1200)], time: 100))
+        XCTAssertEqual(cut, Quote(currency: "USD", price: 1200, changePct: 3.9, candles: [flat(100, 1200)], time: 100, before: 1))
         XCTAssertThrowsError(try parseChart(Data(#"{"chart":{"result":null,"error":{"code":"Not Found"}}}"#.utf8)))
     }
 
@@ -139,6 +139,33 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(day.ending(at: 290).last?.high, 290)
         let hours: [Candle] = (0..<240).map { (i: Int) -> Candle in flat(36_000 + i * 60, i < 200 ? Double(i) : 200) } // a quiet last hour stays
         XCTAssertEqual(hours.merged(60).map(\.time), (0..<48).map { 36_000 + $0 * 300 })
+    }
+
+    func testJoinsLongHistoriesByCount() {
+        let years: [Candle] = (0..<345).map { (i: Int) -> Candle in
+            let v = Double(i)
+            return Candle(time: i * 2_592_000, open: v + 1, high: v + 3, low: v + 0.5, close: v + 2)
+        }
+        let merged = years.merged(ChartRange.all.step)
+        XCTAssertEqual(merged.count, 58)
+        XCTAssertEqual(merged.first, Candle(time: 0, open: 1, high: 8, low: 0.5, close: 7))
+        XCTAssertEqual(merged.last?.close, years.last?.close)
+        XCTAssertEqual(Array(years.prefix(53)).merged(ChartRange.year.step), Array(years.prefix(53)))
+    }
+
+    func testYearStartsAtTheLastPriceOfTheOldOne() {
+        let day = 86_400
+        let days = [Candle(time: 10 * day, open: 11, high: 13, low: 10, close: 12), Candle(time: 11 * day, open: 12, high: 14, low: 11, close: 13)]
+        var quote = Quote(currency: "EUR", price: 13, changePct: 0, candles: days, time: 12 * day, before: 10)
+        XCTAssertEqual(quote.sinceNewYear(crypto: false).candles, [flat(9 * day, 10)] + days)
+        XCTAssertEqual(quote.sinceNewYear(crypto: true).candles, [flat(9 * day, 11)] + days)
+        quote.candles = []
+        XCTAssertEqual(quote.sinceNewYear(crypto: false).candles.map(\.close), [10, 13]) // the first of January
+    }
+
+    func testSkipsPricesOfZeroButNotTheSixties() throws {
+        let json = #"{"chart":{"result":[{"meta":{"currency":"USD","regularMarketPrice":3},"timestamp":[-100,-50,2],"indicators":{"quote":[{"open":[0,0,2],"high":[0,2,4],"low":[0,0,1],"close":[0,2,3]}]}}]}}"#
+        XCTAssertEqual(try parseChart(Data(json.utf8)).candles, [flat(-50, 2), Candle(time: 2, open: 2, high: 4, low: 1, close: 3)])
     }
 
     func testAxisStepsAreRound() {

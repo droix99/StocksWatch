@@ -627,8 +627,9 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
         val skeleton = when (shown) {
             Range.Hours, Range.Day -> clock
             Range.Week -> if (long) "EEEd$clock" else "EEE"
-            Range.Month -> if (long) "EEEdMMM" else "dMMM"
-            Range.Year -> if (long) "dMMMyyyy" else "MMMyy"
+            Range.Month, Range.Quarter, Range.Ytd -> if (long) "EEEdMMM" else "dMMM"
+            Range.Year, Range.Years -> if (long) "dMMMyyyy" else "MMMyy"
+            Range.All -> if (long) "MMMyyyy" else "MMMyy"
         }
         return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(Date(seconds * 1000))
     }
@@ -656,7 +657,7 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                     ) { candles -> Repo.update { it.copy(candles = candles) } }
                 }
                 Row(Modifier.padding(top = 2.dp, bottom = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    ChangePill(percent(change, locale), change, MaterialTheme.typography.labelLarge)
+                    ChangePill(percent(change, locale, if (change >= 1000) 0 else 2), change, MaterialTheme.typography.labelLarge)
                     Text(signedMoney(seen - base, currency, locale, seen), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                     Text(at?.let { time(it.time, true) } ?: stringResource(period(shown)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
                 }
@@ -680,8 +681,10 @@ private fun DetailScreen(state: AppState, a: Asset, onClose: () -> Unit) {
                     } else if (failed || loaded?.first == range) Text(stringResource(R.string.chart_failed), textAlign = TextAlign.Center)
                     else CircularProgressIndicator()
                 }
-                Segments(Range.entries.map { Option(it, stringResource(it.label)) }, range, Modifier.fillMaxWidth().padding(top = 16.dp), stretch = true) { range = it }
-                Credit(a.source, if (a.updatedAt > 0) a.updatedAt else state.updatedAt, Modifier.padding(top = 12.dp))
+                Range.entries.chunked(5).forEachIndexed { row, ranges ->
+                    Segments(ranges.map { Option(it, stringResource(it.label)) }, range, Modifier.fillMaxWidth().padding(top = if (row == 0) 16.dp else 6.dp), stretch = true) { range = it }
+                }
+                Credit(setOfNotNull(a.source, chart?.second?.source).joinToString(), if (a.updatedAt > 0) a.updatedAt else state.updatedAt, Modifier.padding(top = 12.dp))
             }
 
             val quote = chart?.second

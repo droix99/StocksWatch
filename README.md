@@ -13,7 +13,7 @@ The amounts in the wallet are made up.
 ## What it does
 
 - **Watchlist** of stocks, ETFs and crypto, with small charts and an order you set by dragging
-- **Line and candle charts** for 4 hours, a day, week, month and year
+- **Line and candle charts** from 4 hours to all available history
 - **Home screen widget** with prices, changes and small charts
 - **Alerts** at a target price or at a daily move in percent
 - **My wallet**: the approximate value of what you own and, if you enter a buy price, your gain. The eye hides the amounts and leaves the percentages

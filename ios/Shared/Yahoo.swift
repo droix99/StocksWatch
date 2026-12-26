@@ -24,10 +24,22 @@ struct Quote: Equatable {
     /// When the price was set, in seconds of the exchange's own clock, so that dividing by a day gives the trading day.
     var time = 0
     var source = Yahoo.name
+    /// The last price before the first candle.
+    var before: Double?
+
+    /// Starts the chart at the last price of the old year. Crypto never closes, so there it is the first price of the new one.
+    func sinceNewYear(crypto: Bool) -> Quote {
+        guard let start = crypto ? candles.first?.open : before else { return self }
+        func flat(_ time: Int, _ price: Double) -> Candle { Candle(time: time, open: price, high: price, low: price, close: price) }
+        let first = candles.first ?? flat(time, price) // no trading yet in the new year
+        var all = self
+        all.candles = [flat(first.time - 86_400, start), first] + candles.dropFirst()
+        return all
+    }
 }
 
 enum ChartRange: String, CaseIterable, Identifiable {
-    case hours, day, week, month, year
+    case hours, day, week, month, quarter, ytd, year, years, all
     var id: String { rawValue }
     var label: String { "range_" + rawValue }
     var query: String {
@@ -36,7 +48,11 @@ enum ChartRange: String, CaseIterable, Identifiable {
         case .day: "range=1d&interval=5m"
         case .week: "range=5d&interval=30m"
         case .month: "range=1mo&interval=1d"
+        case .quarter: "range=3mo&interval=1d"
+        case .ytd: "range=ytd&interval=1d"
         case .year: "range=1y&interval=1wk"
+        case .years: "range=5y&interval=1wk"
+        case .all: "range=max&interval=1mo"
         }
     }
     /// The time between two candles in seconds.
@@ -45,8 +61,9 @@ enum ChartRange: String, CaseIterable, Identifiable {
         case .hours: 60
         case .day: 300
         case .week: 1800
-        case .month: 86_400
-        case .year: 604_800
+        case .month, .quarter, .ytd: 86_400
+        case .year, .years: 604_800
+        case .all: 2_592_000
         }
     }
 }
@@ -58,7 +75,8 @@ enum Yahoo {
 
     static func latest(_ symbol: String, crypto: Bool) async throws -> Quote { try await load(symbol, crypto, last: crypto ? 86_400 : nil, "range=1d&interval=15m") }
     static func chart(_ symbol: String, crypto: Bool, _ range: ChartRange) async throws -> Quote {
-        try await load(symbol, crypto, last: range == .hours ? 14_400 : crypto && range == .day ? 86_400 : nil, range.query)
+        let quote = try await load(symbol, crypto, last: range == .hours ? 14_400 : crypto && range == .day ? 86_400 : nil, range.query)
+        return range == .ytd ? quote.sinceNewYear(crypto: crypto) : quote
     }
 
     /// Keeps the `last` seconds.
@@ -114,24 +132,31 @@ func parseChart(_ data: Data, lastSeconds: Int? = nil) throws -> Quote {
     let times = r.timestamp ?? []
     let prices = r.indicators?.quote?.first
     let closes = prices?.close ?? []
-    let from = lastSeconds.map { (meta.regularMarketTime ?? 0) - $0 } ?? 0
+    let from = lastSeconds.map { (meta.regularMarketTime ?? 0) - $0 } ?? Int.min // times before 1970 are negative
     let points: [Candle] = zip(times, closes).enumerated().compactMap { i, point in
-        guard let close = point.1, point.0 >= from else { return nil }
-        func at(_ list: [Double?]?) -> Double { ((list.flatMap { i < $0.count ? $0[i] : nil }) ?? close) * unit }
+        guard let close = point.1, close > 0, point.0 >= from else { return nil } // very cheap coins start with zeros
+        func at(_ list: [Double?]?) -> Double {
+            let value = list.flatMap { i < $0.count ? $0[i] : nil } ?? close
+            return (value > 0 ? value : close) * unit
+        }
         return Candle(time: point.0, open: at(prices?.open), high: at(prices?.high), low: at(prices?.low), close: close * unit)
     }
     let pct = meta.regularMarketChangePercent ?? meta.chartPreviousClose.map { (meta.regularMarketPrice / $0 - 1) * 100 } ?? 0
     return Quote(
         currency: hundredths[meta.currency] ?? meta.currency, price: meta.regularMarketPrice * unit, changePct: pct.isFinite ? pct : 0, candles: points,
         yearLow: meta.fiftyTwoWeekLow.map { $0 * unit }, yearHigh: meta.fiftyTwoWeekHigh.map { $0 * unit },
-        time: (meta.regularMarketTime ?? 0) + (meta.gmtoffset ?? 0)
+        time: (meta.regularMarketTime ?? 0) + (meta.gmtoffset ?? 0), before: meta.chartPreviousClose.map { $0 * unit }
     )
 }
 
 extension [Candle] {
     /// Joins short candles into longer ones until no more than `most` are left, so each stays readable.
     func merged(_ step: Int, most: Int = 60) -> [Candle] {
-        guard step < 86_400, let first, let end = last else { return self }
+        guard let first, let end = last else { return self }
+        if step >= 86_400 { // days without trading leave gaps, so by count and not by time
+            let size = (count + most - 1) / most
+            return stride(from: 0, to: count, by: size).map { self[$0..<Swift.min($0 + size, count)].oneCandle }
+        }
         // At the close Yahoo repeats the last price as a point of its own, which would be an empty candle.
         // A single minute can well be empty.
         if step >= 300 && count > 1 && end.high == end.low { return dropLast().ending(at: end.close).merged(step, most: most) }
@@ -142,10 +167,13 @@ extension [Candle] {
         }
         let sizes = step == 60 ? [5] : [2, 3, 6, 12, 24]
         let joined = sizes.lazy.map(groups).first { $0.count <= most } ?? groups(sizes[sizes.count - 1])
-        return joined.map { g in
-            Candle(time: g[0].time, open: g[0].open, high: g.map(\.high).max()!, low: g.map(\.low).min()!, close: g[g.count - 1].close)
-        }
+        return joined.map { $0[...].oneCandle }
     }
+}
+
+private extension ArraySlice<Candle> {
+    /// One candle for all of them. Needs at least one.
+    var oneCandle: Candle { Candle(time: first!.time, open: first!.open, high: map(\.high).max()!, low: map(\.low).min()!, close: last!.close) }
 }
 
 extension Collection where Element == Candle {

@@ -20,7 +20,7 @@ struct PriceChart: View {
         let step = tickStep(low, high)
         let digits = max(0, -Int(floor(log10(step) + 1e-9)))
         let ticks = Array(stride(from: ceil(low / step), through: floor(high / step), by: 1)).map { $0 * step }
-        let tag = fixed(price, max(digits, price >= 1000 ? 0 : 2))
+        let tag = fixed(price, max(digits, price >= 1000 ? 0 : max(2, 2 - Int(floor(log10(price))))))
         let gap: CGFloat = 6
         let widths: [CGFloat] = ticks.map { width(fixed($0, digits)) }
         let axis: CGFloat = max(widths.max() ?? 0, width(tag) + 4) + 2 * gap

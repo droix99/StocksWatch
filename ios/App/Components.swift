@@ -62,7 +62,7 @@ struct ChangePill: View {
     var font = Font.caption
 
     var body: some View {
-        Text(percent(change)).font(font.weight(.semibold).monospacedDigit()).lineLimit(1).fixedSize()
+        Text(percent(change, digits: change >= 1000 ? 0 : 2)).font(font.weight(.semibold).monospacedDigit()).lineLimit(1).fixedSize()
             .padding(.horizontal, 6).padding(.vertical, 2)
             .foregroundStyle(Look.trend(change))
             .background(Look.trend(change).opacity(0.13), in: .rect(cornerRadius: 6))
