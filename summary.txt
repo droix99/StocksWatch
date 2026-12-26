@@ -1,1 +1,22 @@
-xcodebuild: error: Unable to find a device matching the provided destination specifier:
+** TEST SUCCEEDED **
+Test Case '-[StocksWatchTests.LogicTests testAlertsFireOnlyWhenReachedFreshAndArmed]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testAxisStepsAreRound]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testComparesVersionsAsNumbers]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testConvertsAndSumsInTheDisplayCurrency]' passed (0.000 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDailyMoveFiresOncePerTradingDay]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testDrawsTheWidget]' passed (1.330 seconds).
+Test Case '-[StocksWatchTests.LogicTests testFormatsSmallAndNegativeAmounts]' passed (0.008 seconds).
+Test Case '-[StocksWatchTests.LogicTests testImportRefusesWhatWouldCrashLater]' passed (0.009 seconds).
+Test Case '-[StocksWatchTests.LogicTests testJoinsLongHistoriesByCount]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testMergesCandlesWithoutLosingTheExtremes]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testOnlyKnownCoinsComeFromBinance]' passed (0.112 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesChart]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesNumbersFromAnyKeyboard]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testParsesSearchAndDropsOtherTypes]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testProfitUsesTheCurrencyOfThePurchase]' passed (0.001 seconds).
+Test Case '-[StocksWatchTests.LogicTests testReadsFilesFromAndroid]' passed (0.002 seconds).
+Test Case '-[StocksWatchTests.LogicTests testRealSourceStillAnswersAsExpected]' passed (0.991 seconds).
+Test Case '-[StocksWatchTests.LogicTests testSharedWalletHasNoAmounts]' passed (0.005 seconds).
+Test Case '-[StocksWatchTests.LogicTests testSkipsPricesOfZeroButNotTheSixties]' passed (0.003 seconds).
+Test Case '-[StocksWatchTests.LogicTests testYearStartsAtTheLastPriceOfTheOldOne]' passed (0.002 seconds).
+Test Case '-[StocksWatchUITests.TourTests testTour]' passed (255.771 seconds).
